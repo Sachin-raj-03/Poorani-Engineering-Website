@@ -24,6 +24,13 @@ import {
   StoryOverlay,
   StoryTitle,
 } from '@/components/ui/stories-carousel';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 
 interface CategoryCardProps {
   title: string;
@@ -550,69 +557,60 @@ const CategoryPage = () => {
                 <X className="w-6 h-6 md:w-8 md:h-8" />
               </button>
 
-              {/* Navigation Buttons - Responsive Sizing */}
-              <button 
-                className={`absolute left-2 md:left-8 top-1/2 -translate-y-1/2 text-black/50 hover:text-black transition-colors z-[110] p-3 md:p-4 bg-white/50 rounded-full border border-border ${selectedIndex === 0 ? 'opacity-20 cursor-not-allowed' : 'opacity-100'}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (selectedIndex !== null && selectedIndex > 0) setSelectedIndex(selectedIndex - 1);
-                }}
-              >
-                <ChevronLeft className="w-6 h-6 md:w-8 md:h-8" />
-              </button>
-
-              <button 
-                className={`absolute right-2 md:right-8 top-1/2 -translate-y-1/2 text-black/50 hover:text-black transition-colors z-[110] p-3 md:p-4 bg-white/50 rounded-full border border-border ${selectedIndex === products.length - 1 ? 'opacity-20 cursor-not-allowed' : 'opacity-100'}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (selectedIndex !== null && selectedIndex < products.length - 1) setSelectedIndex(selectedIndex + 1);
-                }}
-              >
-                <ChevronRight className="w-6 h-6 md:w-8 md:h-8" />
-              </button>
-              
               <motion.div 
-                key={selectedIndex}
-                initial={{ scale: 0.9, opacity: 0, x: 20 }}
-                animate={{ scale: 1, opacity: 1, x: 0 }}
-                exit={{ scale: 0.9, opacity: 0, x: -20 }}
+                initial={{ scale: 0.9, opacity: 0, y: 20 }}
+                animate={{ scale: 1, opacity: 1, y: 0 }}
+                exit={{ scale: 0.9, opacity: 0, y: 20 }}
                 transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                drag="x"
-                dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.4}
-                onDragEnd={(_, info) => {
-                  if (info.offset.x > 80 && selectedIndex > 0) setSelectedIndex(selectedIndex - 1);
-                  else if (info.offset.x < -80 && selectedIndex < products.length - 1) setSelectedIndex(selectedIndex + 1);
-                }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (selectedIndex < products.length - 1) {
-                    setSelectedIndex(selectedIndex + 1);
-                  }
-                }}
-                className={`relative max-w-5xl w-full flex flex-col items-center justify-center gap-12 group ${selectedIndex === products.length - 1 ? 'cursor-default' : 'cursor-pointer'}`}
+                onClick={(e) => e.stopPropagation()}
+                className="relative max-w-7xl w-full flex flex-col items-center justify-center gap-6 group"
               >
-                <div className="relative w-full flex items-center justify-center">
-                  <img 
-                    src={products[selectedIndex].image_url} 
-                    alt="Full view" 
-                    className="max-w-full max-h-[70vh] object-contain rounded-2xl shadow-[0_0_100px_rgba(37,99,235,0.1)] border border-border transition-all duration-500" 
-                  />
-                </div>
+                <Carousel 
+                  opts={{ startIndex: selectedIndex, loop: true }}
+                  setApi={(api) => {
+                    if (!api) return;
+                    (window as any)._carouselApi = api;
+                    api.on("select", () => {
+                      setSelectedIndex(api.selectedScrollSnap());
+                    });
+                  }}
+                  className="w-full relative"
+                >
+                  <CarouselContent>
+                    {products.map((p, i) => (
+                      <CarouselItem key={i} className="flex items-center justify-center">
+                        <img 
+                          src={p.image_url} 
+                          alt="Full view" 
+                          className="max-w-full max-h-[75vh] lg:max-h-[80vh] object-contain rounded-3xl shadow-[0_0_100px_rgba(37,99,235,0.1)] border border-border transition-all duration-500" 
+                        />
+                      </CarouselItem>
+                    ))}
+                  </CarouselContent>
+                  <CarouselPrevious className="absolute left-2 md:-left-8 top-1/2 -translate-y-1/2 size-12 md:size-14 border-border bg-white/50 hover:bg-white text-black/50 hover:text-black" />
+                  <CarouselNext className="absolute right-2 md:-right-8 top-1/2 -translate-y-1/2 size-12 md:size-14 border-border bg-white/50 hover:bg-white text-black/50 hover:text-black" />
+                </Carousel>
 
                 {/* Thumbnail Strip */}
-                <div className="flex items-center gap-3 px-4 py-4 bg-white/30 backdrop-blur-md rounded-2xl border border-border max-w-full overflow-x-auto no-scrollbar" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-center gap-3 px-4 py-4 bg-white/30 backdrop-blur-md rounded-2xl border border-border max-w-full overflow-x-auto no-scrollbar">
+                  <div className="flex gap-3">
                     {products.map((p, i) => (
                         <button
                             key={i}
-                            onClick={() => setSelectedIndex(i)}
+                            onClick={() => {
+                              setSelectedIndex(i);
+                              if ((window as any)._carouselApi) {
+                                (window as any)._carouselApi.scrollTo(i);
+                              }
+                            }}
                             className={`relative shrink-0 w-16 h-12 md:w-20 md:h-14 rounded-lg overflow-hidden transition-all duration-300 border-2 ${
-                                selectedIndex === i ? 'border-blue-500 scale-110 shadow-[0_0_20px_rgba(59,130,246,0.5)]' : 'border-transparent opacity-40 hover:opacity-100'
+                                selectedIndex === i ? 'border-blue-500 scale-110 shadow-[0_0_20px_rgba(59,130,246,0.5)] z-10' : 'border-transparent opacity-40 hover:opacity-100'
                             }`}
                         >
                             <img src={p.image_url} alt="Thumbnail" className="w-full h-full object-cover" />
                         </button>
                     ))}
+                  </div>
                 </div>
 
                 <div className="text-center">
