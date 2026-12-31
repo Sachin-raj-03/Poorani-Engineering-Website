@@ -1093,7 +1093,7 @@ const PrivacyPage = () => {
           <section className="p-8 bg-secondary border border-border rounded-3xl">
             <h2 className="text-xl font-black text-foreground uppercase tracking-widest mb-6">9. Contact Us</h2>
             <div className="space-y-4 text-muted-foreground font-bold">
-              <p className="flex items-center gap-3"><Mail className="w-5 h-5 text-primary" /> pooraniengg@gmail.com</p>
+              <p className="flex items-center gap-3"><Mail className="w-5 h-5 text-primary" /> pooranieng01@gmail.com</p>
               <div className="flex flex-col gap-2">
                 <p className="flex items-center gap-3"><Phone className="w-5 h-5 text-primary" /> +91 93845 43135</p>
                 <p className="flex items-center gap-3 ml-8">+91 77088 44441</p>
@@ -1190,7 +1190,7 @@ const TermsPage = () => {
           <section className="p-8 bg-secondary border border-border rounded-3xl shadow-sm">
             <h2 className="text-xl font-black text-foreground uppercase tracking-widest mb-6">10. Contact Us</h2>
             <div className="space-y-4 text-muted-foreground font-bold">
-              <p className="flex items-center gap-3"><Mail className="w-5 h-5 text-primary" /> pooraniengg@gmail.com</p>
+              <p className="flex items-center gap-3"><Mail className="w-5 h-5 text-primary" /> pooranieng01@gmail.com</p>
               <div className="flex flex-col gap-2">
                 <p className="flex items-center gap-3"><Phone className="w-5 h-5 text-primary" /> +91 93845 43135</p>
                 <p className="flex items-center gap-3 ml-8">+91 77088 44441</p>
@@ -1293,7 +1293,7 @@ const AboutPage = () => {
             <h2 className="text-2xl font-black text-foreground uppercase tracking-widest mb-10">Contact Us</h2>
             <p className="text-muted-foreground font-bold mb-8 uppercase text-xs tracking-widest italic">We would love to work with you and support your business needs.</p>
             <div className="space-y-6 text-foreground font-bold">
-              <p className="flex items-center gap-4"><Mail className="w-6 h-6 text-primary" /> pooraniengg@gmail.com</p>
+              <p className="flex items-center gap-4"><Mail className="w-6 h-6 text-primary" /> pooranieng01@gmail.com</p>
               <div className="flex flex-col gap-3">
                 <p className="flex items-center gap-4"><Phone className="w-6 h-6 text-primary" /> +91 93845 43135</p>
                 <p className="flex items-center gap-4 ml-10">+91 77088 44441</p>
@@ -1316,7 +1316,7 @@ const Inquiry = () => {
         <p className="text-muted-foreground text-xl mb-12 max-w-2xl mx-auto italic font-medium">Get a custom quote for your industrial kitchen or commercial project today.</p>
         <div className="flex flex-wrap justify-center gap-6">
           <a href="tel:+919384543135" className="bg-foreground text-background px-10 py-5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-primary hover:text-white transition-all shadow-lg">Call Now</a>
-          <a href="mailto:pooraniengg@gmail.com" className="bg-secondary text-foreground border border-border px-10 py-5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-foreground hover:text-background transition-all shadow-sm">Send Email</a>
+          <a href="mailto:pooranieng01@gmail.com" className="bg-secondary text-foreground border border-border px-10 py-5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-foreground hover:text-background transition-all shadow-sm">Send Email</a>
         </div>
       </div>
     </section>

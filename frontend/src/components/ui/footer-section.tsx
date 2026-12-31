@@ -83,7 +83,7 @@ export function Footer() {
 									<Mail size={16} className="text-blue-500 mt-1 shrink-0" />
 									<div className="flex flex-col">
 										<span className="text-[10px] uppercase font-black tracking-widest text-muted-foreground/60 mb-1">Email Us</span>
-										<a href="mailto:pooraniengineering@gmail.com" className="text-sm font-bold text-foreground hover:text-primary transition-colors">pooraniengg@gmail.com</a>
+										<a href="mailto:pooranieng01@gmail.com" className="text-sm font-bold text-foreground hover:text-primary transition-colors">pooranieng01@gmail.com</a>
 									</div>
 								</div>
 								<div className="flex items-start gap-4 text-muted-foreground">
@@ -120,7 +120,7 @@ export function Footer() {
 									<Clock size={16} className="text-blue-500 mt-1 shrink-0" />
 									<div className="flex flex-col">
 										<span className="text-[10px] uppercase font-black tracking-widest text-muted-foreground/60 mb-1">Business Hours</span>
-										<p className="text-sm font-bold leading-tight text-foreground">Mon - Sat: 09:00 AM - 07:30 PM</p>
+										<p className="text-sm font-bold leading-tight text-foreground">Mon - Sat: 09:30 AM - 07:30 PM</p>
 										<p className="text-[11px] font-bold text-red-400 uppercase tracking-widest mt-1">Sunday: Holiday</p>
 									</div>
 								</div>
