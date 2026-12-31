@@ -5,7 +5,8 @@ import type {
   HTMLAttributes,
   VideoHTMLAttributes,
 } from 'react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ImageOff } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   Carousel,
@@ -128,20 +129,94 @@ export const StoryVideo = ({ className, ...props }: StoryVideoProps) => {
 
 export type StoryImageProps = ComponentProps<'img'> & {
   alt: string;
+  fallbackSrc?: string;
 };
 
-export const StoryImage = ({ className, alt, ...props }: StoryImageProps) => (
-  <img
-    alt={alt}
-    className={cn(
-      'absolute inset-0 h-full w-full object-cover',
-      'transition-opacity duration-200',
-      'group-hover:opacity-10',
-      className
-    )}
-    {...props}
-  />
-);
+export const StoryImage = ({
+  className,
+  alt,
+  src,
+  fallbackSrc,
+  onLoad,
+  onError,
+  loading = 'lazy',
+  decoding = 'async',
+  ...props
+}: StoryImageProps) => {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [retried, setRetried] = useState(false);
+  const [currentSrc, setCurrentSrc] = useState<string | undefined>(
+    typeof src === 'string' ? src : undefined
+  );
+  const retryTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setLoaded(false);
+    setFailed(false);
+    setRetried(false);
+    setCurrentSrc(typeof src === 'string' ? src : undefined);
+    return () => {
+      if (retryTimerRef.current !== null) {
+        window.clearTimeout(retryTimerRef.current);
+      }
+    };
+  }, [src]);
+
+  if (failed || !currentSrc) {
+    return (
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-muted text-muted-foreground p-4 text-center">
+        <ImageOff className="w-8 h-8 opacity-50" />
+        <span className="text-[10px] font-bold uppercase tracking-widest opacity-70">
+          Image unavailable
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {!loaded && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-muted/70 animate-pulse"
+        />
+      )}
+      <img
+        alt={alt}
+        src={currentSrc}
+        loading={loading}
+        decoding={decoding}
+        onLoad={(e) => {
+          setLoaded(true);
+          onLoad?.(e);
+        }}
+        onError={(e) => {
+          if (!retried && typeof src === 'string') {
+            setRetried(true);
+            retryTimerRef.current = window.setTimeout(() => {
+              const sep = src.includes('?') ? '&' : '?';
+              setCurrentSrc(`${src}${sep}_r=1`);
+            }, 600);
+          } else if (fallbackSrc && currentSrc !== fallbackSrc) {
+            setCurrentSrc(fallbackSrc);
+          } else {
+            setFailed(true);
+          }
+          onError?.(e);
+        }}
+        className={cn(
+          'absolute inset-0 h-full w-full object-cover',
+          'transition-opacity duration-300',
+          loaded ? 'opacity-100' : 'opacity-0',
+          'group-hover:opacity-10',
+          className
+        )}
+        {...props}
+      />
+    </>
+  );
+};
 
 export type StoryAuthorProps = HTMLAttributes<HTMLDivElement>;
 

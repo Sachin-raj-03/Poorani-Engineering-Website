@@ -1,8 +1,10 @@
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import Dict, List, Optional, Tuple, Union
 import os
+import time
+import threading
 from dotenv import load_dotenv
 import cloudinary
 import cloudinary.api
@@ -17,13 +19,15 @@ CLOUD_NAME = os.getenv("CLOUDINARY_CLOUD_NAME")
 API_KEY = os.getenv("CLOUDINARY_API_KEY")
 API_SECRET = os.getenv("CLOUDINARY_API_SECRET")
 
+CLOUDINARY_CONFIGURED = all([CLOUD_NAME, API_KEY, API_SECRET])
+
 # Cloudinary configuration
-if all([CLOUD_NAME, API_KEY, API_SECRET]):
+if CLOUDINARY_CONFIGURED:
     cloudinary.config(
         cloud_name=CLOUD_NAME,
         api_key=API_KEY,
         api_secret=API_SECRET,
-        secure=True
+        secure=True,
     )
     print(f"Cloudinary connected successfully for: {CLOUD_NAME}")
 else:
@@ -32,13 +36,22 @@ else:
 app = FastAPI(title="Poorani Engineering API")
 
 # CORS setup for Vercel and Localhost
+# Note: browsers disallow allow_credentials=True when allow_origins=["*"].
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CORS_ORIGINS", "*").split(",")
+    if origin.strip()
+]
+ALLOW_CREDENTIALS = "*" not in ALLOWED_ORIGINS
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=ALLOW_CREDENTIALS,
+    allow_methods=["GET", "OPTIONS"],
     allow_headers=["*"],
 )
+
 
 class Product(BaseModel):
     id: str
@@ -46,83 +59,337 @@ class Product(BaseModel):
     category: str
     description: str
     price: Optional[float] = None
-    image_url: str
+    image_url: str       # Backward-compatible optimized gallery URL
+    thumbnail_url: str   # Small optimized thumbnail URL
+    gallery_url: str     # Medium optimized gallery card URL
+    full_url: str        # High-res optimized lightbox URL
     specifications: dict
+
+
+# ---------------------------------------------------------------------------
+# In-memory TTL caches (zero extra dependencies, free-tier friendly)
+# ---------------------------------------------------------------------------
+FOLDER_CACHE_TTL_SEC = 600   # 10 minutes
+PRODUCT_CACHE_TTL_SEC = 300  # 5 minutes
+MAX_PRODUCT_CACHE_ENTRIES = 200
+
+_cache_lock = threading.Lock()
+_folder_cache: Tuple[float, List[Dict[str, str]]] = (0.0, [])
+_product_cache: Dict[str, Tuple[float, Union[dict, list]]] = {}
+
+
+def normalize_name(value: str) -> str:
+    return "".join(ch for ch in value.lower() if ch.isalnum())
+
+
+def build_cloudinary_url(secure_url: str, transformation: str) -> str:
+    """
+    Insert Cloudinary transformation parameters right after `/image/upload/`.
+    Preserves version segment (v<timestamp>) and original asset intact.
+    """
+    marker = "/image/upload/"
+    if not secure_url or marker not in secure_url:
+        return secure_url
+    prefix, suffix = secure_url.split(marker, 1)
+    return f"{prefix}{marker}{transformation}/{suffix}"
+
+
+def escape_search_value(value: str) -> str:
+    return value.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def to_product(res: dict, actual_folder: str, category: str) -> dict:
+    secure_url = res["secure_url"]
+    display_name = actual_folder.replace("_", " ").replace("-", " ").title()
+
+    thumbnail_url = build_cloudinary_url(
+        secure_url, "f_auto,q_auto:eco,c_fill,g_auto,w_200,h_160"
+    )
+    gallery_url = build_cloudinary_url(
+        secure_url, "f_auto,q_auto,c_limit,w_800"
+    )
+    full_url = build_cloudinary_url(
+        secure_url, "f_auto,q_auto:good,c_limit,w_1600"
+    )
+
+    return {
+        "id": res["public_id"],
+        "name": f"{display_name} Unit",
+        "category": category,
+        "description": f"Premium {display_name} manufactured by Poorani Engineering Works.",
+        "image_url": gallery_url,
+        "thumbnail_url": thumbnail_url,
+        "gallery_url": gallery_url,
+        "full_url": full_url,
+        "specifications": {"material": "SS304", "origin": "Salem, India"},
+    }
+
+
+def extract_folder_name(res: dict, fallback_name: str = "") -> str:
+    asset_folder = res.get("asset_folder") or ""
+    if asset_folder:
+        parts = asset_folder.split("/")
+        if len(parts) >= 2:
+            return parts[1]
+        return parts[0]
+
+    public_id = res.get("public_id") or ""
+    parts = public_id.split("/")
+    if len(parts) >= 2:
+        return parts[1]
+    return fallback_name
+
+
+def get_product_subfolders() -> List[Dict[str, str]]:
+    """
+    Cache subfolders inside `products/` using Cloudinary SDK's `api.subfolders`.
+    """
+    global _folder_cache
+    now = time.time()
+    with _cache_lock:
+        ts, cached = _folder_cache
+        if cached and (now - ts) < FOLDER_CACHE_TTL_SEC:
+            return cached
+
+    folders: List[Dict[str, str]] = []
+    next_cursor: Optional[str] = None
+
+    while True:
+        kwargs = {"max_results": 500}
+        if next_cursor:
+            kwargs["next_cursor"] = next_cursor
+        resp = cloudinary.api.subfolders("products", **kwargs)
+        for f in resp.get("folders", []):
+            name = f.get("name", "")
+            path = f.get("path", f"products/{name}")
+            folders.append(
+                {
+                    "name": name,
+                    "path": path,
+                    "normalized": normalize_name(name),
+                }
+            )
+        next_cursor = resp.get("next_cursor")
+        if not next_cursor:
+            break
+
+    with _cache_lock:
+        _folder_cache = (now, folders)
+
+    return folders
+
+
+def match_folders(target_category: str, folders: List[Dict[str, str]]) -> List[Dict[str, str]]:
+    target = normalize_name(target_category)
+    if not target:
+        return []
+    return [
+        f
+        for f in folders
+        if f["normalized"] and (f["normalized"] in target or target in f["normalized"])
+    ]
+
+
+def search_category_resources(
+    matched_folders: List[Dict[str, str]],
+    limit: int,
+    cursor: Optional[str],
+) -> Tuple[List[Tuple[dict, str]], Optional[str]]:
+    # Verified on this Cloudinary account (Dynamic Folder Mode):
+    # `folder:"products/..."` matches uploaded assets cleanly.
+    folder_clauses = [
+        f'folder:"{escape_search_value(f["path"])}"' for f in matched_folders
+    ]
+    expression = f"({' OR '.join(folder_clauses)}) AND resource_type:image"
+
+    query = (
+        cloudinary.Search()
+        .expression(expression)
+        .sort_by("public_id", "asc")
+        .max_results(limit)
+    )
+    if cursor:
+        query = query.next_cursor(cursor)
+
+    result = query.execute()
+    resources = result.get("resources", [])
+    next_cursor = result.get("next_cursor")
+
+    fallback_name = matched_folders[0]["name"] if matched_folders else ""
+    paired = [(res, extract_folder_name(res, fallback_name)) for res in resources]
+    return paired, next_cursor
+
+
+def fallback_scan_category(category: str) -> List[Tuple[dict, str]]:
+    """
+    Fallback if `api.subfolders('products')` fails.
+    Paginates through all `products/*` images safely beyond the 500 cap.
+    """
+    target = normalize_name(category)
+    paired: List[Tuple[dict, str]] = []
+    next_cursor: Optional[str] = None
+
+    while True:
+        query = (
+            cloudinary.Search()
+            .expression("folder:products/* AND resource_type:image")
+            .sort_by("public_id", "asc")
+            .max_results(500)
+        )
+        if next_cursor:
+            query = query.next_cursor(next_cursor)
+
+        result = query.execute()
+        for res in result.get("resources", []):
+            actual_folder = extract_folder_name(res)
+            norm_folder = normalize_name(actual_folder)
+            if norm_folder and (norm_folder in target or target in norm_folder):
+                paired.append((res, actual_folder))
+
+        next_cursor = result.get("next_cursor")
+        if not next_cursor:
+            break
+
+    return paired
+
+
+def set_product_cache(key: str, value: Union[dict, list], now: float) -> None:
+    with _cache_lock:
+        if len(_product_cache) >= MAX_PRODUCT_CACHE_ENTRIES:
+            expired_keys = [
+                k for k, (ts, _) in _product_cache.items()
+                if (now - ts) >= PRODUCT_CACHE_TTL_SEC
+            ]
+            for k in expired_keys:
+                _product_cache.pop(k, None)
+            if len(_product_cache) >= MAX_PRODUCT_CACHE_ENTRIES:
+                oldest_key = min(_product_cache, key=lambda k: _product_cache[k][0])
+                _product_cache.pop(oldest_key, None)
+        _product_cache[key] = (now, value)
+
 
 @app.get("/")
 async def root():
-    status = "Connected" if all([CLOUD_NAME, API_KEY, API_SECRET]) else "Warning: No Cloudinary"
+    status = "Connected" if CLOUDINARY_CONFIGURED else "Warning: No Cloudinary"
     return {
         "message": "Welcome to Poorani Engineering API",
         "cloudinary_status": status,
-        "environment": "Production" if os.getenv("RENDER") else "Development"
+        "environment": "Production" if os.getenv("RENDER") else "Development",
     }
+
 
 @app.get("/health")
 async def health():
     return {"status": "healthy"}
 
+
 @app.get("/api/products")
-async def get_products(category: Optional[str] = None):
+async def get_products(
+    response: Response,
+    category: Optional[str] = None,
+    limit: int = Query(default=24, ge=1, le=100),
+    cursor: Optional[str] = None,
+    paginated: bool = False,
+):
+    response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=600"
+
     if not category:
-        return [
-            {"id": "1", "name": "SS Cooking Range", "category": "Hostel", "description": "Heavy-duty range.", "image_url": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a", "specifications": {"material": "SS304"}},
+        sample = [
+            {
+                "id": "1",
+                "name": "SS Cooking Range",
+                "category": "Hostel",
+                "description": "Heavy-duty range.",
+                "image_url": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=800&auto=format&q=80",
+                "thumbnail_url": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=200&auto=format&q=60",
+                "gallery_url": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=800&auto=format&q=80",
+                "full_url": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=1600&auto=format&q=80",
+                "specifications": {"material": "SS304"},
+            }
         ]
+        if paginated:
+            return {"items": sample, "next_cursor": None, "has_more": False}
+        return sample
+
+    if not CLOUDINARY_CONFIGURED:
+        response.headers["Cache-Control"] = "no-store"
+        if paginated:
+            return {"items": [], "next_cursor": None, "has_more": False}
+        return []
+
+    cache_key = f"{normalize_name(category)}|{limit}|{cursor or ''}|{paginated}"
+    now = time.time()
+    with _cache_lock:
+        cached_entry = _product_cache.get(cache_key)
+        if cached_entry and (now - cached_entry[0]) < PRODUCT_CACHE_TTL_SEC:
+            return cached_entry[1]
 
     try:
-        # SEARCH API is much more powerful to find specific folders
-        # We search specifically for things in the 'products' folder
-        search_query = f"folder:products/* AND resource_type:image"
-        
-        print(f"DEBUG: Searching for category: {category}")
-        
-        # We fetch up to 500 images
-        result = cloudinary.Search() \
-            .expression(search_query) \
-            .max_results(500) \
-            .execute()
-        
-        resources = result.get('resources', [])
-        cloudinary_products = []
-        
-        # Clean target name: "Display counter" -> "displaycounter"
-        target = "".join(filter(str.isalnum, category.lower()))
-        
-        for res in resources:
-            public_id = res['public_id'].lower()
-            # Path looks like: products/display counter/image1
-            path_parts = public_id.split('/')
-            if len(path_parts) < 2: continue
-            
-            # The folder name is the part after 'products'
-            actual_folder = path_parts[1]
-            normalized_folder = "".join(filter(str.isalnum, actual_folder))
-            
-            # Match if category name is in the folder name or vice versa
-            if (normalized_folder in target) or (target in normalized_folder):
-                filename = res['public_id'].split('/')[-1]
-                # Use Folder Name as the product name for a cleaner look
-                display_name = actual_folder.replace('_', ' ').replace('-', ' ').title()
-                
-                cloudinary_products.append({
-                    "id": res['public_id'],
-                    "name": f"{display_name} Unit",
-                    "category": category,
-                    "description": f"Premium {display_name} manufactured by Poorani Engineering Works.",
-                    "image_url": res['secure_url'],
-                    "specifications": {"material": "SS304", "origin": "Salem, India"}
-                })
-        
-        if cloudinary_products:
-            # Grouping by name to avoid duplicate titles if many images in same folder
-            return sorted(cloudinary_products, key=lambda x: x['id'])
-            
-    except Exception as e:
-        print(f"❌ API Search Error: {str(e)}")
+        items: List[dict] = []
+        next_cursor: Optional[str] = None
 
-    return []
+        try:
+            folders = get_product_subfolders()
+            matched = match_folders(category, folders)
+            if not matched:
+                payload = (
+                    {"items": [], "next_cursor": None, "has_more": False}
+                    if paginated
+                    else []
+                )
+                set_product_cache(cache_key, payload, now)
+                return payload
+
+            if paginated:
+                paired, next_cursor = search_category_resources(matched, limit, cursor)
+                items = [to_product(res, folder, category) for res, folder in paired]
+            else:
+                # Backward-compatible mode: paginate through all items in matched category folders only
+                page_cursor: Optional[str] = None
+                all_paired: List[Tuple[dict, str]] = []
+                while True:
+                    paired, page_cursor = search_category_resources(matched, 100, page_cursor)
+                    all_paired.extend(paired)
+                    if not page_cursor:
+                        break
+                items = [to_product(res, folder, category) for res, folder in all_paired]
+        except Exception as folder_err:
+            print(f"WARNING: Subfolder search failed, using fallback scan: {folder_err}")
+            paired = fallback_scan_category(category)
+            items = [to_product(res, folder, category) for res, folder in paired]
+            next_cursor = None
+
+        payload = (
+            {
+                "items": items,
+                "next_cursor": next_cursor,
+                "has_more": bool(next_cursor),
+            }
+            if paginated
+            else items
+        )
+
+        set_product_cache(cache_key, payload, now)
+        return payload
+
+    except Exception as e:
+        print(f"API Search Error: {str(e)}")
+        response.status_code = 502
+        response.headers["Cache-Control"] = "no-store"
+        return (
+            {
+                "items": [],
+                "next_cursor": None,
+                "has_more": False,
+                "error": "Failed to fetch products from Cloudinary",
+            }
+            if paginated
+            else {"error": "Failed to fetch products from Cloudinary"}
+        )
+
 
 if __name__ == "__main__":
     import uvicorn
+
     port = int(os.getenv("PORT", 8000))
     uvicorn.run("main:app", host="0.0.0.0", port=port, reload=True)

@@ -30,7 +30,177 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
+  type CarouselApi,
 } from "@/components/ui/carousel";
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+const GALLERY_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const GALLERY_PAGE_SIZE = 24;
+
+interface ProductItem {
+  id: string;
+  name: string;
+  category: string;
+  description?: string;
+  image_url: string;
+  thumbnail_url?: string;
+  gallery_url?: string;
+  full_url?: string;
+  specifications?: Record<string, string>;
+}
+
+interface PaginatedProductsResponse {
+  items: ProductItem[];
+  next_cursor: string | null;
+  has_more: boolean;
+}
+
+const getCacheKey = (category: string) =>
+  `pew_gallery_v1_${category.toLowerCase().trim()}`;
+
+const readGalleryCache = (category: string): PaginatedProductsResponse | null => {
+  try {
+    const raw = sessionStorage.getItem(getCacheKey(category));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { ts: number; data: PaginatedProductsResponse };
+    if (Date.now() - parsed.ts > GALLERY_CACHE_TTL_MS) {
+      sessionStorage.removeItem(getCacheKey(category));
+      return null;
+    }
+    return parsed.data;
+  } catch {
+    return null;
+  }
+};
+
+const writeGalleryCache = (category: string, data: PaginatedProductsResponse) => {
+  try {
+    sessionStorage.setItem(
+      getCacheKey(category),
+      JSON.stringify({ ts: Date.now(), data })
+    );
+  } catch {
+    // Ignore storage quota or private-mode errors
+  }
+};
+
+const shouldLoadFullSlide = (index: number, active: number, total: number) => {
+  if (total <= 3) return true;
+  const diff = Math.abs(index - active);
+  return diff <= 1 || diff === total - 1;
+};
+
+async function fetchWithRetry(
+  url: string,
+  signal: AbortSignal,
+  timeoutMs = 45000,
+  retries = 1
+): Promise<Response> {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const timeoutController = new AbortController();
+    const onParentAbort = () => timeoutController.abort();
+    signal.addEventListener("abort", onParentAbort, { once: true });
+    const timer = window.setTimeout(() => timeoutController.abort(), timeoutMs);
+
+    try {
+      const res = await fetch(url, { signal: timeoutController.signal });
+      if (
+        (res.status === 502 || res.status === 503 || res.status === 504) &&
+        attempt < retries
+      ) {
+        await new Promise((r) => setTimeout(r, 1500));
+        continue;
+      }
+      return res;
+    } catch (err) {
+      if (signal.aborted) throw err;
+      if (attempt < retries) {
+        await new Promise((r) => setTimeout(r, 1500));
+        continue;
+      }
+      throw err;
+    } finally {
+      window.clearTimeout(timer);
+      signal.removeEventListener("abort", onParentAbort);
+    }
+  }
+  throw new Error("Request failed");
+}
+
+const LightboxImage = ({
+  src,
+  fallbackSrc,
+  alt,
+  isActive,
+}: {
+  src: string;
+  fallbackSrc?: string;
+  alt: string;
+  isActive: boolean;
+}) => {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [retried, setRetried] = useState(false);
+  const [currentSrc, setCurrentSrc] = useState(src);
+  const retryTimerRef = React.useRef<number | null>(null);
+
+  useEffect(() => {
+    setLoaded(false);
+    setFailed(false);
+    setRetried(false);
+    setCurrentSrc(src);
+    return () => {
+      if (retryTimerRef.current !== null) {
+        window.clearTimeout(retryTimerRef.current);
+      }
+    };
+  }, [src]);
+
+  if (failed) {
+    return (
+      <div className="w-[80vw] max-w-md h-[40vh] rounded-3xl border border-border bg-secondary flex flex-col items-center justify-center gap-3 text-muted-foreground">
+        <Package className="w-10 h-10 opacity-40" />
+        <p className="text-xs font-black uppercase tracking-widest">
+          Failed to load image
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative flex items-center justify-center min-h-[240px]">
+      {!loaded && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="w-10 h-10 border-4 border-border border-t-primary rounded-full animate-spin" />
+        </div>
+      )}
+      <img
+        src={currentSrc}
+        alt={alt}
+        loading={isActive ? "eager" : "lazy"}
+        decoding="async"
+        fetchPriority={isActive ? "high" : "auto"}
+        onLoad={() => setLoaded(true)}
+        onError={() => {
+          if (!retried) {
+            setRetried(true);
+            retryTimerRef.current = window.setTimeout(() => {
+              const sep = src.includes("?") ? "&" : "?";
+              setCurrentSrc(`${src}${sep}_r=1`);
+            }, 600);
+          } else if (fallbackSrc && currentSrc !== fallbackSrc) {
+            setCurrentSrc(fallbackSrc);
+          } else {
+            setFailed(true);
+          }
+        }}
+        className={`max-w-full max-h-[75vh] lg:max-h-[80vh] object-contain rounded-3xl shadow-[0_0_100px_rgba(37,99,235,0.1)] border border-border transition-opacity duration-300 ${
+          loaded ? "opacity-100" : "opacity-0"
+        }`}
+      />
+    </div>
+  );
+};
 
 interface CategoryCardProps {
   title: string;
@@ -105,10 +275,17 @@ const Navbar = () => {
 const CategoryPage = () => {
   const { categoryName } = useParams();
   const navigate = useNavigate();
-  const [products, setProducts] = useState<any[]>([]);
+  const [products, setProducts] = useState<ProductItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [slowServer, setSlowServer] = useState(false);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [hasMore, setHasMore] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [carouselApi, setCarouselApi] = useState<CarouselApi | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
+  const loadMoreControllerRef = React.useRef<AbortController | null>(null);
 
   const filteredProducts = products.filter(p => 
     p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -436,47 +613,161 @@ const CategoryPage = () => {
   const currentSpecs = technicalSpecs[categoryName || ""];
 
   useEffect(() => {
+    if (!categoryName) return;
+
+    const controller = new AbortController();
+    const cached = readGalleryCache(categoryName);
+
+    if (cached && retryCount === 0) {
+      setProducts(cached.items);
+      setNextCursor(cached.next_cursor);
+      setHasMore(cached.has_more);
+      setLoading(false);
+      setSlowServer(false);
+      setErrorStatus(null);
+      setSelectedIndex(null);
+      window.scrollTo(0, 0);
+      return () => {
+        controller.abort();
+        loadMoreControllerRef.current?.abort();
+      };
+    }
+
+    let slowTimer: number | undefined;
+
     const fetchProducts = async () => {
       try {
         setLoading(true);
+        setSlowServer(false);
         setErrorStatus(null);
-        const apiBaseUrl = import.meta.env.VITE_API_URL || "http://localhost:8000";
-        console.log("Fetching from:", apiBaseUrl);
-        const response = await fetch(`${apiBaseUrl}/api/products?category=${categoryName}`);
-        
+        setSelectedIndex(null);
+
+        slowTimer = window.setTimeout(() => setSlowServer(true), 3500);
+
+        const params = new URLSearchParams({
+          category: categoryName,
+          limit: String(GALLERY_PAGE_SIZE),
+          paginated: "true",
+        });
+        const response = await fetchWithRetry(
+          `${API_BASE_URL}/api/products?${params.toString()}`,
+          controller.signal
+        );
+
         if (!response.ok) {
-           setErrorStatus(`Server Error: ${response.status}`);
-        } else {
-           const data = await response.json();
-           setProducts(data);
-           if (data.length === 0) setErrorStatus("Database match returned 0 items");
+          setErrorStatus(`Unable to load gallery (Server Error ${response.status}).`);
+          return;
         }
+
+        const raw = await response.json();
+        const normalized: PaginatedProductsResponse = Array.isArray(raw)
+          ? { items: raw, next_cursor: null, has_more: false }
+          : {
+              items: raw.items ?? [],
+              next_cursor: raw.next_cursor ?? null,
+              has_more: Boolean(raw.has_more),
+            };
+
+        setProducts(normalized.items);
+        setNextCursor(normalized.next_cursor);
+        setHasMore(normalized.has_more);
+        writeGalleryCache(categoryName, normalized);
       } catch (error) {
+        if (controller.signal.aborted) return;
         console.error("Failed to fetch products:", error);
-        setErrorStatus(`Connection Error: ${error instanceof Error ? error.message : String(error)}`);
+        setErrorStatus(
+          "The server took too long to respond or is unavailable. Please try again."
+        );
       } finally {
-        setLoading(false);
+        if (slowTimer !== undefined) window.clearTimeout(slowTimer);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+          setSlowServer(false);
+        }
       }
     };
 
-    if (categoryName) {
-      fetchProducts();
-    }
+    fetchProducts();
     window.scrollTo(0, 0);
-  }, [categoryName]);
+
+    return () => {
+      if (slowTimer !== undefined) window.clearTimeout(slowTimer);
+      controller.abort();
+      loadMoreControllerRef.current?.abort();
+    };
+  }, [categoryName, retryCount]);
+
+  const loadMoreProducts = async () => {
+    if (!categoryName || !nextCursor || loadingMore) return;
+    loadMoreControllerRef.current?.abort();
+    const controller = new AbortController();
+    loadMoreControllerRef.current = controller;
+
+    try {
+      setLoadingMore(true);
+      const params = new URLSearchParams({
+        category: categoryName,
+        limit: String(GALLERY_PAGE_SIZE),
+        cursor: nextCursor,
+        paginated: "true",
+      });
+      const response = await fetchWithRetry(
+        `${API_BASE_URL}/api/products?${params.toString()}`,
+        controller.signal
+      );
+      if (!response.ok) return;
+      const data = (await response.json()) as PaginatedProductsResponse;
+      if (controller.signal.aborted) return;
+      setProducts((prev) => {
+        const merged = [...prev, ...(data.items ?? [])];
+        writeGalleryCache(categoryName, {
+          items: merged,
+          next_cursor: data.next_cursor ?? null,
+          has_more: Boolean(data.has_more),
+        });
+        return merged;
+      });
+      setNextCursor(data.next_cursor ?? null);
+      setHasMore(Boolean(data.has_more));
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        console.error("Failed to load more products:", err);
+      }
+    } finally {
+      if (!controller.signal.aborted) {
+        setLoadingMore(false);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (!carouselApi) return;
+    const onSelect = () => {
+      setSelectedIndex(carouselApi.selectedScrollSnap());
+    };
+    carouselApi.on("select", onSelect);
+    return () => {
+      carouselApi.off("select", onSelect);
+    };
+  }, [carouselApi]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (selectedIndex === null) return;
 
-      if (e.key === 'Escape') setSelectedIndex(null);
-      if (e.key === 'ArrowRight') setSelectedIndex((prev) => (prev !== null && prev < products.length - 1 ? prev + 1 : prev));
-      if (e.key === 'ArrowLeft') setSelectedIndex((prev) => (prev !== null && prev > 0 ? prev - 1 : prev));
+      if (e.key === 'Escape') {
+        setSelectedIndex(null);
+        setCarouselApi(null);
+      } else if (e.key === 'ArrowRight') {
+        carouselApi?.scrollNext();
+      } else if (e.key === 'ArrowLeft') {
+        carouselApi?.scrollPrev();
+      }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedIndex, products.length]);
+  }, [selectedIndex, carouselApi]);
 
   return (
     <div className="min-h-screen bg-background text-foreground py-32 px-6 md:px-10">
@@ -541,18 +832,24 @@ const CategoryPage = () => {
            </div>
         </div>
 
-        {selectedIndex !== null && (
-          <AnimatePresence>
+        <AnimatePresence>
+          {selectedIndex !== null && filteredProducts.length > 0 && (
             <motion.div 
               initial={{ opacity: 0 }} 
               animate={{ opacity: 1 }} 
               exit={{ opacity: 0 }}
               className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-white/80 backdrop-blur-3xl"
-              onClick={() => setSelectedIndex(null)}
+              onClick={() => {
+                setSelectedIndex(null);
+                setCarouselApi(null);
+              }}
             >
               <button 
                 className="absolute top-4 right-4 md:top-8 md:right-8 text-black/50 hover:text-black transition-colors z-[110] p-3 md:p-4 bg-white/50 rounded-full border border-border"
-                onClick={() => setSelectedIndex(null)}
+                onClick={() => {
+                  setSelectedIndex(null);
+                  setCarouselApi(null);
+                }}
               >
                 <X className="w-6 h-6 md:w-8 md:h-8" />
               </button>
@@ -566,26 +863,35 @@ const CategoryPage = () => {
                 className="relative max-w-7xl w-full flex flex-col items-center justify-center gap-6 group"
               >
                 <Carousel 
-                  opts={{ startIndex: selectedIndex, loop: true }}
-                  setApi={(api) => {
-                    if (!api) return;
-                    (window as any)._carouselApi = api;
-                    api.on("select", () => {
-                      setSelectedIndex(api.selectedScrollSnap());
-                    });
-                  }}
+                  opts={{ startIndex: Math.min(selectedIndex, filteredProducts.length - 1), loop: true }}
+                  setApi={setCarouselApi}
                   className="w-full relative"
                 >
                   <CarouselContent>
-                    {products.map((p, i) => (
-                      <CarouselItem key={i} className="flex items-center justify-center">
-                        <img 
-                          src={p.image_url} 
-                          alt="Full view" 
-                          className="max-w-full max-h-[75vh] lg:max-h-[80vh] object-contain rounded-3xl shadow-[0_0_100px_rgba(37,99,235,0.1)] border border-border transition-all duration-500" 
-                        />
-                      </CarouselItem>
-                    ))}
+                    {filteredProducts.map((p, i) => {
+                      const isNear = shouldLoadFullSlide(
+                        i,
+                        selectedIndex,
+                        filteredProducts.length
+                      );
+                      const fullSrc = p.full_url || p.image_url;
+                      const previewSrc = p.gallery_url || p.thumbnail_url || p.image_url;
+
+                      return (
+                        <CarouselItem key={p.id || i} className="flex items-center justify-center">
+                          {isNear ? (
+                            <LightboxImage
+                              src={fullSrc}
+                              fallbackSrc={previewSrc}
+                              alt={p.name || "Full view"}
+                              isActive={i === selectedIndex}
+                            />
+                          ) : (
+                            <div className="w-[60vw] max-w-md h-[40vh] rounded-3xl bg-muted/40 animate-pulse" />
+                          )}
+                        </CarouselItem>
+                      );
+                    })}
                   </CarouselContent>
                   <CarouselPrevious className="absolute left-2 md:-left-8 top-1/2 -translate-y-1/2 size-12 md:size-14 border-border bg-white/50 hover:bg-white text-black/50 hover:text-black" />
                   <CarouselNext className="absolute right-2 md:-right-8 top-1/2 -translate-y-1/2 size-12 md:size-14 border-border bg-white/50 hover:bg-white text-black/50 hover:text-black" />
@@ -594,20 +900,24 @@ const CategoryPage = () => {
                 {/* Thumbnail Strip */}
                 <div className="flex items-center justify-center gap-3 px-4 py-4 bg-white/30 backdrop-blur-md rounded-2xl border border-border max-w-full overflow-x-auto no-scrollbar">
                   <div className="flex gap-3">
-                    {products.map((p, i) => (
+                    {filteredProducts.map((p, i) => (
                         <button
-                            key={i}
+                            key={p.id || i}
                             onClick={() => {
                               setSelectedIndex(i);
-                              if ((window as any)._carouselApi) {
-                                (window as any)._carouselApi.scrollTo(i);
-                              }
+                              carouselApi?.scrollTo(i);
                             }}
                             className={`relative shrink-0 w-16 h-12 md:w-20 md:h-14 rounded-lg overflow-hidden transition-all duration-300 border-2 ${
                                 selectedIndex === i ? 'border-blue-500 scale-110 shadow-[0_0_20px_rgba(59,130,246,0.5)] z-10' : 'border-transparent opacity-40 hover:opacity-100'
                             }`}
                         >
-                            <img src={p.image_url} alt="Thumbnail" className="w-full h-full object-cover" />
+                            <img
+                              src={p.thumbnail_url || p.gallery_url || p.image_url}
+                              alt="Thumbnail"
+                              loading="lazy"
+                              decoding="async"
+                              className="w-full h-full object-cover"
+                            />
                         </button>
                     ))}
                   </div>
@@ -615,37 +925,74 @@ const CategoryPage = () => {
 
                 <div className="text-center">
                    <p className="text-muted-foreground text-[10px] uppercase font-black tracking-[0.5em]">
-                     Poorani Engineering Works • Image {selectedIndex + 1} of {products.length}
+                     Poorani Engineering Works • Image {selectedIndex + 1} of {filteredProducts.length}
                    </p>
                 </div>
               </motion.div>
             </motion.div>
-          </AnimatePresence>
-        )}
+          )}
+        </AnimatePresence>
 
         {loading ? (
-          <div className="flex items-center justify-center h-64 mb-20">
+          <div className="flex flex-col items-center justify-center gap-4 h-64 mb-20">
             <div className="w-12 h-12 border-4 border-border border-t-primary rounded-full animate-spin" />
+            {slowServer && (
+              <p className="text-muted-foreground uppercase text-[10px] font-black tracking-widest text-center">
+                Waking up server, this can take a moment on first visit...
+              </p>
+            )}
+          </div>
+        ) : errorStatus ? (
+          <div className="text-center py-24 bg-secondary/50 rounded-[3rem] border border-border border-dashed mb-20">
+            <Package className="w-16 h-16 text-muted-foreground mx-auto mb-6 opacity-50" />
+            <p className="text-muted-foreground uppercase text-xs font-black tracking-widest italic">
+              {errorStatus}
+            </p>
+            <button
+              onClick={() => setRetryCount((c) => c + 1)}
+              className="mt-8 bg-foreground text-background px-8 py-4 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-primary transition-all shadow-lg"
+            >
+              Retry
+            </button>
           </div>
         ) : filteredProducts.length > 0 ? (
-          <Stories className="mb-20">
-            <StoriesContent>
-              {filteredProducts.map((product, idx) => (
-                <Story 
-                  key={product.id || idx} 
-                  className="aspect-[4/5]" 
-                  onClick={() => setSelectedIndex(idx)}
+          <div className="mb-20">
+            <Stories>
+              <StoriesContent>
+                {filteredProducts.map((product, idx) => (
+                  <Story 
+                    key={product.id || idx} 
+                    className="aspect-[4/5]" 
+                    onClick={() => setSelectedIndex(idx)}
+                  >
+                    <StoryImage
+                      alt={product.name || `${categoryName} Item`}
+                      src={product.gallery_url || product.image_url}
+                      fallbackSrc={product.image_url}
+                      loading={idx < 4 ? "eager" : "lazy"}
+                      decoding="async"
+                    />
+                    <StoryOverlay side="top" />
+                    <StoryOverlay side="bottom" />
+                    <StoryTitle className="truncate font-black text-[10px] uppercase tracking-[0.3em] text-white/90">
+                      {categoryName} • PHOTO {idx + 1}
+                    </StoryTitle>
+                  </Story>
+                ))}
+              </StoriesContent>
+            </Stories>
+            {hasMore && !searchQuery && (
+              <div className="flex justify-center mt-10">
+                <button
+                  onClick={loadMoreProducts}
+                  disabled={loadingMore}
+                  className="bg-foreground text-background px-8 py-4 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-primary transition-all shadow-lg disabled:opacity-50"
                 >
-                  <StoryImage alt={product.name || `${categoryName} Item`} src={product.image_url} />
-                  <StoryOverlay side="top" />
-                  <StoryOverlay side="bottom" />
-                  <StoryTitle className="truncate font-black text-[10px] uppercase tracking-[0.3em] text-white/90">
-                    {categoryName} • PHOTO {idx + 1}
-                  </StoryTitle>
-                </Story>
-              ))}
-            </StoriesContent>
-          </Stories>
+                  {loadingMore ? "Loading..." : "Load More Photos"}
+                </button>
+              </div>
+            )}
+          </div>
         ) : (
           <div className="text-center py-32 bg-secondary/50 rounded-[3rem] border border-border border-dashed mb-20">
             <Package className="w-16 h-16 text-muted-foreground mx-auto mb-6 opacity-50" />
@@ -852,7 +1199,7 @@ const CategoryCard = ({ title, img, items, icon: Icon, onExplore }: CategoryCard
     >
       {img && (
         <div className="h-40 sm:h-52 md:h-72 lg:h-80 relative overflow-hidden rounded-t-xl transition-all duration-700 w-full shrink-0 border-b border-border">
-          <img src={img} alt={title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-100" />
+          <img src={img} alt={title} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-100" />
           {/* Removed white overlay */}
         </div>
       )}
@@ -1345,6 +1692,13 @@ const WhatsAppButton = () => (
 );
 
 export default function App() {
+  useEffect(() => {
+    // Gently wake up Render Free backend while the user browses the home page
+    const controller = new AbortController();
+    fetch(`${API_BASE_URL}/health`, { signal: controller.signal }).catch(() => {});
+    return () => controller.abort();
+  }, []);
+
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       <Navbar />
