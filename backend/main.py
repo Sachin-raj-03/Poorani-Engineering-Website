@@ -442,9 +442,12 @@ async def root():
     }
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 async def health():
-    return {"status": "healthy"}
+    return {
+        "status": "healthy",
+        "message": "Poorani Engineering Backend is running",
+    }
 
 
 @app.get("/api/products")
