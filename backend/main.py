@@ -1,11 +1,16 @@
-from fastapi import FastAPI, HTTPException, Query, Response, status
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 from typing import Dict, List, Optional, Tuple, Union
+import base64
+import hashlib
+import hmac
+import json
 import os
 import re
 import time
 import threading
+from uuid import UUID
 from dotenv import load_dotenv
 import cloudinary
 import cloudinary.api
@@ -50,7 +55,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
     allow_credentials=ALLOW_CREDENTIALS,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -226,6 +231,90 @@ def insert_customer_request(record: dict) -> dict:
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="Unable to save your request right now. Please try again or contact us by phone.",
         )
+
+
+# ---------------------------------------------------------------------------
+# Admin Authentication & Management Endpoints (stdlib HMAC signed tokens)
+# ---------------------------------------------------------------------------
+ALLOWED_REQUEST_STATUSES = ("New", "Contacted", "In Progress", "Completed", "Closed")
+ADMIN_TOKEN_TTL_SEC = 12 * 60 * 60  # 12 hours
+
+
+def get_admin_password() -> str:
+    pw = os.getenv("ADMIN_PASSWORD", "").strip()
+    if not pw:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Admin access is not configured yet. Please set ADMIN_PASSWORD in the backend environment variables.",
+        )
+    return pw
+
+
+def _sign_admin_payload(payload_b64: str, secret: str) -> str:
+    sig = hmac.new(
+        secret.encode("utf-8"),
+        payload_b64.encode("utf-8"),
+        hashlib.sha256,
+    ).digest()
+    return base64.urlsafe_b64encode(sig).decode("ascii").rstrip("=")
+
+
+def create_admin_token(secret: str) -> Tuple[str, int]:
+    expires_at = int(time.time()) + ADMIN_TOKEN_TTL_SEC
+    payload_bytes = json.dumps({"role": "admin", "exp": expires_at}, separators=(",", ":")).encode("utf-8")
+    payload_b64 = base64.urlsafe_b64encode(payload_bytes).decode("ascii").rstrip("=")
+    signature = _sign_admin_payload(payload_b64, secret)
+    return f"{payload_b64}.{signature}", expires_at
+
+
+def verify_admin_token(authorization: Optional[str] = Header(default=None)) -> None:
+    secret = get_admin_password()
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Admin authentication required.",
+        )
+    token = authorization[7:].strip()
+    if "." not in token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid admin token.",
+        )
+    payload_b64, provided_sig = token.split(".", 1)
+    expected_sig = _sign_admin_payload(payload_b64, secret)
+    if not hmac.compare_digest(provided_sig, expected_sig):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired admin session. Please log in again.",
+        )
+    try:
+        padded = payload_b64 + "=" * (-len(payload_b64) % 4)
+        payload = json.loads(base64.urlsafe_b64decode(padded).decode("utf-8"))
+        if int(payload.get("exp", 0)) < int(time.time()) or payload.get("role") != "admin":
+            raise ValueError("expired")
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Admin session expired. Please log in again.",
+        )
+
+
+class AdminLoginRequest(BaseModel):
+    password: str = Field(..., min_length=1, max_length=200)
+
+
+class AdminStatusUpdateRequest(BaseModel):
+    status: str
+
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, v: str) -> str:
+        cleaned = sanitize_single_line(v)
+        if cleaned not in ALLOWED_REQUEST_STATUSES:
+            raise ValueError(
+                f"Invalid status. Allowed values: {', '.join(ALLOWED_REQUEST_STATUSES)}."
+            )
+        return cleaned
 
 
 # ---------------------------------------------------------------------------
@@ -609,6 +698,174 @@ async def create_callback_request(payload: CallbackRequest, response: Response):
         created_at=saved.get("created_at"),
         message="Thank you! Your callback request has been received. We will call you at your preferred time.",
     )
+
+
+@app.post("/api/admin/login")
+async def admin_login(payload: AdminLoginRequest, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    configured_password = get_admin_password()
+    if not hmac.compare_digest(payload.password, configured_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect admin password.",
+        )
+    token, expires_at = create_admin_token(configured_password)
+    return {
+        "token": token,
+        "expires_at": expires_at,
+    }
+
+
+@app.get("/api/admin/requests")
+async def list_customer_requests(
+    response: Response,
+    request_type: Optional[str] = Query(default=None),
+    req_status: Optional[str] = Query(default=None, alias="status"),
+    search: Optional[str] = Query(default=None, max_length=120),
+    _: None = Depends(verify_admin_token),
+):
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        client = get_supabase()
+    except RuntimeError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database is not configured on the server.",
+        )
+
+    try:
+        result = (
+            client.table("customer_requests")
+            .select("*")
+            .order("created_at", desc=True)
+            .limit(1000)
+            .execute()
+        )
+        all_rows: List[dict] = getattr(result, "data", None) or []
+    except Exception as exc:
+        print(f"Supabase fetch error (admin): {exc}")
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Unable to load customer requests from the database.",
+        )
+
+    counts = {
+        "total": len(all_rows),
+        "enquiries": sum(1 for r in all_rows if r.get("request_type") == "product_enquiry"),
+        "callbacks": sum(1 for r in all_rows if r.get("request_type") == "callback_request"),
+        "new_count": sum(1 for r in all_rows if r.get("status") == "New"),
+        "completed_count": sum(
+            1 for r in all_rows if r.get("status") in ("Completed", "Closed")
+        ),
+    }
+
+    filtered = all_rows
+    if request_type and request_type in ("product_enquiry", "callback_request"):
+        filtered = [r for r in filtered if r.get("request_type") == request_type]
+    if req_status and req_status in ALLOWED_REQUEST_STATUSES:
+        filtered = [r for r in filtered if r.get("status") == req_status]
+    if search and search.strip():
+        needle = search.strip().lower()
+        filtered = [
+            r
+            for r in filtered
+            if any(
+                needle in str(r.get(field) or "").lower()
+                for field in (
+                    "customer_name",
+                    "mobile_number",
+                    "email",
+                    "product_name",
+                    "preferred_callback_time",
+                    "additional_requirements",
+                    "id",
+                )
+            )
+        ]
+
+    return {
+        "items": filtered,
+        "counts": counts,
+    }
+
+
+@app.patch("/api/admin/requests/{request_id}/status")
+async def update_customer_request_status(
+    request_id: UUID,
+    payload: AdminStatusUpdateRequest,
+    response: Response,
+    _: None = Depends(verify_admin_token),
+):
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        client = get_supabase()
+    except RuntimeError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database is not configured on the server.",
+        )
+
+    try:
+        result = (
+            client.table("customer_requests")
+            .update({"status": payload.status})
+            .eq("id", str(request_id))
+            .execute()
+        )
+        rows = getattr(result, "data", None) or []
+        if not rows:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Customer request not found.",
+            )
+        return {"item": rows[0]}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        print(f"Supabase update error (admin): {exc}")
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Unable to update request status.",
+        )
+
+
+@app.delete("/api/admin/requests/{request_id}")
+async def delete_customer_request(
+    request_id: UUID,
+    response: Response,
+    _: None = Depends(verify_admin_token),
+):
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        client = get_supabase()
+    except RuntimeError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database is not configured on the server.",
+        )
+
+    try:
+        result = (
+            client.table("customer_requests")
+            .delete()
+            .eq("id", str(request_id))
+            .execute()
+        )
+        rows = getattr(result, "data", None) or []
+        if not rows:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Customer request not found.",
+            )
+        return {"deleted": True, "id": str(request_id)}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        print(f"Supabase delete error (admin): {exc}")
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Unable to delete customer request.",
+        )
 
 
 if __name__ == "__main__":

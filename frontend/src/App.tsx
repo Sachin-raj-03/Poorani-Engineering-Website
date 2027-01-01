@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Routes, Route, useNavigate, useParams, Link } from 'react-router-dom';
+import { Routes, Route, useNavigate, useParams, useLocation, Link } from 'react-router-dom';
 
 const VERSION = "1.0.5-DEBUG";
 import { 
@@ -17,6 +17,7 @@ import {
   CustomerRequestProvider,
   useCustomerRequests,
 } from "@/components/CustomerRequestModals";
+import AdminDashboard from "@/components/AdminDashboard";
 import {
   Stories,
   StoriesContent,
@@ -1796,12 +1797,24 @@ const WhatsAppButton = () => (
 );
 
 export default function App() {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
+
   useEffect(() => {
     // Gently wake up Render Free backend while the user browses the home page
     const controller = new AbortController();
     fetch(`${API_BASE_URL}/health`, { signal: controller.signal }).catch(() => {});
     return () => controller.abort();
   }, []);
+
+  if (isAdminRoute) {
+    return (
+      <Routes>
+        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/admin/*" element={<AdminDashboard />} />
+      </Routes>
+    );
+  }
 
   return (
     <CustomerRequestProvider
