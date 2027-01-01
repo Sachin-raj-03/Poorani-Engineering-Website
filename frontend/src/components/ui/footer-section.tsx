@@ -39,7 +39,7 @@ const footerLinks: FooterSection[] = [
 		label: 'Company',
 		links: [
 			{ title: 'About Us', href: '#mission' },
-			{ title: 'Inquiry', href: '#inquiry' },
+			{ title: 'Enquiry', href: '#inquiry' },
 			{ title: 'Browse Gallery', href: '#products' },
 			{ title: 'Privacy Policy', href: '/privacy' },
 			{ title: 'Terms & Conditions', href: '/terms' },
@@ -174,7 +174,7 @@ export function Footer() {
 						© {new Date().getFullYear()} Poorani Engineering Works. All rights reserved.
 					</p>
 					<p className="text-zinc-600 text-[10px] font-black uppercase tracking-[0.3em]">
-						Developed by <a href="https://portfolio-sachin-ebon.vercel.app/" target="_blank" rel="noopener noreferrer" className="text-zinc-400 hover:text-white transition-colors border-b border-zinc-800 hover:border-white pb-0.5">SACHIN</a>
+						Developed by <span className="text-zinc-400">SACHIN</span>
 					</p>
 				</div>
 			</div>

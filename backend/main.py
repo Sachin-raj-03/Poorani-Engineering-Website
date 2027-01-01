@@ -1,14 +1,16 @@
-from fastapi import FastAPI, Query, Response
+from fastapi import FastAPI, HTTPException, Query, Response, status
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 from typing import Dict, List, Optional, Tuple, Union
 import os
+import re
 import time
 import threading
 from dotenv import load_dotenv
 import cloudinary
 import cloudinary.api
 import cloudinary.uploader
+from database import get_supabase, supabase as supabase_client
 
 # Load .env if it exists (for local dev), but prioritize system env vars (for production)
 env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env")
@@ -48,7 +50,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
     allow_credentials=ALLOW_CREDENTIALS,
-    allow_methods=["GET", "OPTIONS"],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -64,6 +66,166 @@ class Product(BaseModel):
     gallery_url: str     # Medium optimized gallery card URL
     full_url: str        # High-res optimized lightbox URL
     specifications: dict
+
+
+# ---------------------------------------------------------------------------
+# Customer Enquiry & Callback Request Models / Validation
+# ---------------------------------------------------------------------------
+ALLOWED_CALLBACK_SLOTS = (
+    "09:30 AM - 11:00 AM",
+    "11:00 AM - 01:00 PM",
+    "02:00 PM - 04:00 PM",
+    "04:00 PM - 06:00 PM",
+    "06:00 PM - 07:30 PM",
+)
+
+EMAIL_REGEX = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$")
+MOBILE_REGEX = re.compile(r"^\+?[0-9]{10,15}$")
+CONTROL_CHARS_REGEX = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+
+def sanitize_single_line(value: str) -> str:
+    cleaned = CONTROL_CHARS_REGEX.sub("", value).strip()
+    return re.sub(r"\s+", " ", cleaned)
+
+
+def sanitize_multiline(value: str) -> str:
+    cleaned = CONTROL_CHARS_REGEX.sub("", value).replace("\r\n", "\n").replace("\r", "\n")
+    return cleaned.strip()
+
+
+def normalize_mobile(value: str) -> str:
+    stripped = re.sub(r"[\s\-()]+", "", value.strip())
+    if not MOBILE_REGEX.match(stripped):
+        raise ValueError("Please enter a valid mobile number (10 to 15 digits).")
+    digits_only = stripped.lstrip("+")
+    if len(set(digits_only)) == 1:
+        raise ValueError("Please enter a valid mobile number.")
+    if not stripped.startswith("+") and len(digits_only) == 10 and digits_only[0] not in "6789":
+        raise ValueError("Please enter a valid 10-digit Indian mobile number starting with 6-9, or include your country code (e.g. +91).")
+    return stripped
+
+
+class ProductEnquiryRequest(BaseModel):
+    customer_name: str = Field(..., min_length=2, max_length=120)
+    mobile_number: str = Field(..., min_length=10, max_length=20)
+    email: Optional[str] = Field(default=None, max_length=180)
+    product_name: str = Field(..., min_length=2, max_length=200)
+    quantity: Optional[int] = Field(default=None, ge=1, le=100000)
+    additional_requirements: Optional[str] = Field(default=None, max_length=1500)
+
+    @field_validator("customer_name")
+    @classmethod
+    def validate_name(cls, v: str) -> str:
+        cleaned = sanitize_single_line(v)
+        if len(cleaned) < 2:
+            raise ValueError("Customer name must be at least 2 characters.")
+        return cleaned
+
+    @field_validator("mobile_number")
+    @classmethod
+    def validate_mobile(cls, v: str) -> str:
+        return normalize_mobile(v)
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        cleaned = sanitize_single_line(v)
+        if not cleaned:
+            return None
+        if not EMAIL_REGEX.match(cleaned):
+            raise ValueError("Please enter a valid email address.")
+        return cleaned.lower()
+
+    @field_validator("product_name")
+    @classmethod
+    def validate_product_name(cls, v: str) -> str:
+        cleaned = sanitize_single_line(v)
+        if len(cleaned) < 2:
+            raise ValueError("Product name is required.")
+        return cleaned
+
+    @field_validator("additional_requirements")
+    @classmethod
+    def validate_notes(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        cleaned = sanitize_multiline(v)
+        return cleaned or None
+
+
+class CallbackRequest(BaseModel):
+    customer_name: str = Field(..., min_length=2, max_length=120)
+    mobile_number: str = Field(..., min_length=10, max_length=20)
+    preferred_callback_time: str = Field(..., min_length=2, max_length=100)
+    reason: Optional[str] = Field(default=None, max_length=1500)
+
+    @field_validator("customer_name")
+    @classmethod
+    def validate_name(cls, v: str) -> str:
+        cleaned = sanitize_single_line(v)
+        if len(cleaned) < 2:
+            raise ValueError("Customer name must be at least 2 characters.")
+        return cleaned
+
+    @field_validator("mobile_number")
+    @classmethod
+    def validate_mobile(cls, v: str) -> str:
+        return normalize_mobile(v)
+
+    @field_validator("preferred_callback_time")
+    @classmethod
+    def validate_callback_time(cls, v: str) -> str:
+        cleaned = sanitize_single_line(v)
+        if cleaned not in ALLOWED_CALLBACK_SLOTS:
+            raise ValueError(
+                f"Please select a valid callback time slot: {', '.join(ALLOWED_CALLBACK_SLOTS)}."
+            )
+        return cleaned
+
+    @field_validator("reason")
+    @classmethod
+    def validate_reason(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        cleaned = sanitize_multiline(v)
+        return cleaned or None
+
+
+class CustomerRequestResponse(BaseModel):
+    id: str
+    request_type: str
+    status: str
+    created_at: Optional[str] = None
+    message: str
+
+
+def insert_customer_request(record: dict) -> dict:
+    try:
+        client = get_supabase()
+    except RuntimeError as exc:
+        print(f"Supabase unavailable: {exc}")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Request service is temporarily unavailable. Please call us directly or try again shortly.",
+        )
+
+    try:
+        result = client.table("customer_requests").insert(record).execute()
+        rows = getattr(result, "data", None) or []
+        if not rows:
+            raise RuntimeError("Supabase insert returned no rows.")
+        return rows[0]
+    except HTTPException:
+        raise
+    except Exception as exc:
+        print(f"Supabase insert error ({record.get('request_type')}): {exc}")
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Unable to save your request right now. Please try again or contact us by phone.",
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -270,10 +432,12 @@ def set_product_cache(key: str, value: Union[dict, list], now: float) -> None:
 
 @app.get("/")
 async def root():
-    status = "Connected" if CLOUDINARY_CONFIGURED else "Warning: No Cloudinary"
+    cloud_status = "Connected" if CLOUDINARY_CONFIGURED else "Warning: No Cloudinary"
+    db_status = "Connected" if supabase_client is not None else "Warning: No Supabase"
     return {
         "message": "Welcome to Poorani Engineering API",
-        "cloudinary_status": status,
+        "cloudinary_status": cloud_status,
+        "supabase_status": db_status,
         "environment": "Production" if os.getenv("RENDER") else "Development",
     }
 
@@ -386,6 +550,62 @@ async def get_products(
             if paginated
             else {"error": "Failed to fetch products from Cloudinary"}
         )
+
+
+@app.post(
+    "/api/enquiries",
+    response_model=CustomerRequestResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_product_enquiry(payload: ProductEnquiryRequest, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    record = {
+        "request_type": "product_enquiry",
+        "customer_name": payload.customer_name,
+        "mobile_number": payload.mobile_number,
+        "email": payload.email,
+        "product_name": payload.product_name,
+        "quantity": payload.quantity,
+        "preferred_callback_time": None,
+        "additional_requirements": payload.additional_requirements,
+        "status": "New",
+    }
+    saved = insert_customer_request(record)
+    return CustomerRequestResponse(
+        id=str(saved["id"]),
+        request_type=saved.get("request_type", "product_enquiry"),
+        status=saved.get("status", "New"),
+        created_at=saved.get("created_at"),
+        message="Thank you! Your product enquiry has been submitted. Our team will contact you shortly.",
+    )
+
+
+@app.post(
+    "/api/callback-requests",
+    response_model=CustomerRequestResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_callback_request(payload: CallbackRequest, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    record = {
+        "request_type": "callback_request",
+        "customer_name": payload.customer_name,
+        "mobile_number": payload.mobile_number,
+        "email": None,
+        "product_name": None,
+        "quantity": None,
+        "preferred_callback_time": payload.preferred_callback_time,
+        "additional_requirements": payload.reason,
+        "status": "New",
+    }
+    saved = insert_customer_request(record)
+    return CustomerRequestResponse(
+        id=str(saved["id"]),
+        request_type=saved.get("request_type", "callback_request"),
+        status=saved.get("status", "New"),
+        created_at=saved.get("created_at"),
+        message="Thank you! Your callback request has been received. We will call you at your preferred time.",
+    )
 
 
 if __name__ == "__main__":

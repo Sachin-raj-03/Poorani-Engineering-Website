@@ -4,7 +4,7 @@ import { Routes, Route, useNavigate, useParams, Link } from 'react-router-dom';
 
 const VERSION = "1.0.5-DEBUG";
 import { 
-  Menu, X, Phone, Mail, MapPin, Search,
+  Menu, X, Phone, PhoneCall, Mail, MapPin, Search,
   ArrowRight, CheckCircle2, 
   Send, Factory, Package, Users, Building2, MessageSquare, Clock,
   ChevronLeft, ChevronRight, ShoppingCart, Info, Activity, Flame, Shield,
@@ -13,6 +13,10 @@ import {
 import { GlowingEffect } from "@/components/ui/glowing-effect";
 import { Footer } from "@/components/ui/footer-section";
 import NavMenu from "@/components/ui/menu-hover-effects";
+import {
+  CustomerRequestProvider,
+  useCustomerRequests,
+} from "@/components/CustomerRequestModals";
 import {
   Stories,
   StoriesContent,
@@ -216,6 +220,7 @@ const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const { openCallbackModal } = useCustomerRequests();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -231,7 +236,8 @@ const Navbar = () => {
     { name: 'About Us', href: '/about', isExternal: true },
     { name: 'Privacy Policy', href: '/privacy', isExternal: true },
     { name: 'Terms & Conditions', href: '/terms', isExternal: true },
-    { name: 'Inquiry', href: '/#inquiry', isExternal: false },
+    { name: 'Enquiry', href: '/#inquiry', isExternal: false },
+    { name: 'Request a Callback', href: '#callback', isExternal: false },
   ];
 
   return (
@@ -259,7 +265,9 @@ const Navbar = () => {
           <NavMenu 
             tabs={navLinks} 
             onTabClick={(tab) => {
-              if (tab.isExternal) {
+              if (tab.href === '#callback') {
+                openCallbackModal();
+              } else if (tab.isExternal) {
                 navigate(tab.href);
               } else {
                 window.location.href = tab.href;
@@ -275,6 +283,7 @@ const Navbar = () => {
 const CategoryPage = () => {
   const { categoryName } = useParams();
   const navigate = useNavigate();
+  const { openEnquiryModal, openCallbackModal } = useCustomerRequests();
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -814,6 +823,26 @@ const CategoryPage = () => {
             <p className="text-foreground text-lg font-bold tracking-tight leading-relaxed italic">
               {commonDescription}
             </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => openEnquiryModal(currentSpecs?.name || categoryName || "Product")}
+                className="bg-foreground text-background px-6 py-3.5 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-primary hover:text-white transition-all shadow-sm inline-flex items-center gap-2"
+              >
+                <Send className="w-3.5 h-3.5" /> Enquire Now
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  openCallbackModal(
+                    categoryName ? `Callback regarding ${currentSpecs?.name || categoryName}` : ""
+                  )
+                }
+                className="bg-background text-foreground border border-border px-6 py-3.5 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-foreground hover:text-background transition-all shadow-sm inline-flex items-center gap-2"
+              >
+                <PhoneCall className="w-3.5 h-3.5 text-primary" /> Request a Callback
+              </button>
+            </div>
           </div>
         </motion.div>
 
@@ -923,10 +952,24 @@ const CategoryPage = () => {
                   </div>
                 </div>
 
-                <div className="text-center">
+                <div className="text-center flex flex-col items-center gap-3">
                    <p className="text-muted-foreground text-[10px] uppercase font-black tracking-[0.5em]">
                      Poorani Engineering Works • Image {selectedIndex + 1} of {filteredProducts.length}
                    </p>
+                   <button
+                     type="button"
+                     onClick={() => {
+                       const activeProduct = filteredProducts[selectedIndex];
+                       const productLabel =
+                         activeProduct?.name || currentSpecs?.name || categoryName || "Product";
+                       setSelectedIndex(null);
+                       setCarouselApi(null);
+                       openEnquiryModal(productLabel);
+                     }}
+                     className="bg-foreground text-background px-6 py-2.5 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-primary hover:text-white transition-all shadow-md inline-flex items-center gap-2"
+                   >
+                     <Send className="w-3.5 h-3.5" /> Enquire About This Product
+                   </button>
                 </div>
               </motion.div>
             </motion.div>
@@ -1102,6 +1145,7 @@ const Hero = () => {
 };
 
 const CategoryModal = ({ category, onClose }: { category: any, onClose: () => void }) => {
+  const { openEnquiryModal, openCallbackModal } = useCustomerRequests();
   if (!category) return null;
 
   return (
@@ -1176,13 +1220,30 @@ const CategoryModal = ({ category, onClose }: { category: any, onClose: () => vo
               </ul>
             </div>
 
-            <a 
-              href="#inquiry" 
-              onClick={onClose}
-              className="w-full bg-foreground text-background py-5 rounded-xl font-black text-sm uppercase tracking-widest flex items-center justify-center gap-3 hover:bg-primary hover:text-white transition-all group shadow-lg"
-            >
-              Request Custom Quote <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </a>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  const title = category.title;
+                  onClose();
+                  openEnquiryModal(title);
+                }}
+                className="flex-1 bg-foreground text-background py-4 px-6 rounded-xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-primary hover:text-white transition-all shadow-lg"
+              >
+                <Send className="w-4 h-4" /> Enquire Now
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const title = category.title;
+                  onClose();
+                  openCallbackModal(`Callback regarding ${title}`);
+                }}
+                className="flex-1 bg-background text-foreground border border-border py-4 px-6 rounded-xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-foreground hover:text-background transition-all shadow-sm"
+              >
+                <PhoneCall className="w-4 h-4 text-primary" /> Request a Callback
+              </button>
+            </div>
           </div>
         </motion.div>
       </motion.div>
@@ -1190,7 +1251,9 @@ const CategoryModal = ({ category, onClose }: { category: any, onClose: () => vo
   );
 };
 
-const CategoryCard = ({ title, img, items, icon: Icon, onExplore }: CategoryCardProps) => (
+const CategoryCard = ({ title, img, items, icon: Icon, onExplore }: CategoryCardProps) => {
+  const { openEnquiryModal } = useCustomerRequests();
+  return (
   <div className="relative h-full rounded-2xl border border-border p-1 md:p-1.5 transition-all group shadow-sm hover:shadow-md">
     <motion.div 
       whileHover={{ y: -5 }}
@@ -1217,17 +1280,29 @@ const CategoryCard = ({ title, img, items, icon: Icon, onExplore }: CategoryCard
             ))}
           </ul>
         )}
-        <div 
-          className="w-full py-2 md:py-4 rounded-lg md:rounded-xl border border-border text-muted-foreground font-black text-[9px] md:text-xs uppercase tracking-widest group-hover:bg-primary group-hover:text-white group-hover:border-primary transition-all text-center shadow-sm">
-          Explore Category
+        <div className="flex flex-col gap-2">
+          <div 
+            className="w-full py-2 md:py-3 rounded-lg md:rounded-xl border border-border text-muted-foreground font-black text-[9px] md:text-xs uppercase tracking-widest group-hover:bg-primary group-hover:text-white group-hover:border-primary transition-all text-center shadow-sm">
+            Explore Category
+          </div>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              openEnquiryModal(title);
+            }}
+            className="w-full py-2 md:py-3 rounded-lg md:rounded-xl bg-foreground text-background font-black text-[9px] md:text-xs uppercase tracking-widest hover:bg-primary hover:text-white transition-all text-center shadow-sm"
+          >
+            Enquire Now
+          </button>
         </div>
       </div>
     </motion.div>
   </div>
-);
+  );
+};
 
-const Categories = () => {
-  const categoriesList = [
+const PRODUCT_CATEGORIES = [
     { title: "Display counter", icon: Building2, img: "/Images%20of%20Cards/displaycounter_card_img.png" },
     { title: "Snacks counter", icon: Package, img: "/Images%20of%20Cards/Snacks%20counter_img.png" },
     { title: "Dining table", icon: Users, img: "/Images%20of%20Cards/Dinning%20Table_img.png" },
@@ -1265,6 +1340,11 @@ const Categories = () => {
     { title: "Stool", icon: Users, img: "/Images%20of%20Cards/Stool_img.png" },
     { title: "school desk &bench", icon: Building2, img: "/Images of Cards/school desk &bench_img.png" }
   ];
+
+const PRODUCT_CATEGORY_NAMES = PRODUCT_CATEGORIES.map((cat) => cat.title);
+
+const Categories = () => {
+  const categoriesList = PRODUCT_CATEGORIES;
 
   const [selectedCategory, setSelectedCategory] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -1552,6 +1632,7 @@ const TermsPage = () => {
 };
 
 const AboutPage = () => {
+  const { openCallbackModal } = useCustomerRequests();
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -1647,6 +1728,15 @@ const AboutPage = () => {
               </div>
               <p className="flex items-center gap-4"><MapPin className="w-6 h-6 text-primary" /> 3/60 D, Ramanujar Temple Road, Erumapalayam, Salem - 636015</p>
             </div>
+            <div className="mt-8">
+              <button
+                type="button"
+                onClick={() => openCallbackModal()}
+                className="bg-foreground text-background px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-primary hover:text-white transition-all shadow-md inline-flex items-center gap-2"
+              >
+                <PhoneCall className="w-4 h-4" /> Request a Callback
+              </button>
+            </div>
           </section>
         </div>
       </div>
@@ -1656,13 +1746,21 @@ const AboutPage = () => {
 
 
 const Inquiry = () => {
+  const { openCallbackModal } = useCustomerRequests();
   return (
     <section id="inquiry" className="py-24 bg-background border-t border-border">
       <div className="container mx-auto px-6 md:px-10 text-center">
         <h2 className="text-4xl md:text-6xl font-black text-foreground uppercase tracking-tighter mb-6">Ready to Work with Us?</h2>
         <p className="text-muted-foreground text-xl mb-12 max-w-2xl mx-auto italic font-medium">Get a custom quote for your industrial kitchen or commercial project today.</p>
-        <div className="flex flex-wrap justify-center gap-6">
+        <div className="flex flex-wrap justify-center gap-4 md:gap-6">
           <a href="tel:+919384543135" className="bg-foreground text-background px-10 py-5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-primary hover:text-white transition-all shadow-lg">Call Now</a>
+          <button
+            type="button"
+            onClick={() => openCallbackModal()}
+            className="bg-primary text-white px-10 py-5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-foreground hover:text-background transition-all shadow-lg inline-flex items-center gap-2"
+          >
+            <PhoneCall className="w-4 h-4" /> Request a Callback
+          </button>
           <a href="mailto:pooranieng01@gmail.com" className="bg-secondary text-foreground border border-border px-10 py-5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-foreground hover:text-background transition-all shadow-sm">Send Email</a>
         </div>
       </div>
@@ -1700,25 +1798,30 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background font-sans text-foreground">
-      <Navbar />
-      
-      <Routes>
-        <Route path="/" element={
-          <>
-            <Hero />
-            <Categories />
-            <Inquiry />
-          </>
-        } />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/terms" element={<TermsPage />} />
-        <Route path="/privacy" element={<PrivacyPage />} />
-        <Route path="/explore/:categoryName" element={<CategoryPage />} />
-      </Routes>
-      <Footer />
-      <WhatsAppButton />
-    </div>
+    <CustomerRequestProvider
+      productOptions={PRODUCT_CATEGORY_NAMES}
+      autoOpenOnLoad
+    >
+      <div className="min-h-screen bg-background font-sans text-foreground">
+        <Navbar />
+        
+        <Routes>
+          <Route path="/" element={
+            <>
+              <Hero />
+              <Categories />
+              <Inquiry />
+            </>
+          } />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/explore/:categoryName" element={<CategoryPage />} />
+        </Routes>
+        <Footer />
+        <WhatsAppButton />
+      </div>
+    </CustomerRequestProvider>
   );
 }
 
