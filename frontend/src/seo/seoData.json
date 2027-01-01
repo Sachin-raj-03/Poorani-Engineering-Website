@@ -1,0 +1,270 @@
+{
+  "siteUrl": "https://www.pooraniengineering.in",
+  "siteName": "Poorani Engineering Works",
+  "defaultOgImage": "https://www.pooraniengineering.in/landing_page.jpeg",
+  "logoUrl": "https://www.pooraniengineering.in/Logo_bg/logo-removebg-preview.png",
+  "localBusinessSchema": {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "Poorani Engineering Works",
+    "url": "https://www.pooraniengineering.in/",
+    "logo": "https://www.pooraniengineering.in/Logo_bg/logo-removebg-preview.png",
+    "image": "https://www.pooraniengineering.in/landing_page.jpeg",
+    "email": "pooranieng01@gmail.com",
+    "telephone": [
+      "+91-93845-43135",
+      "+91-77088-44441"
+    ],
+    "foundingDate": "2004",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "3/60 D, Ramanujar Temple Road, Kalapparai Thottam, Erumapalayam",
+      "addressLocality": "Salem",
+      "addressRegion": "Tamil Nadu",
+      "postalCode": "636015",
+      "addressCountry": "IN"
+    },
+    "openingHoursSpecification": [
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday"
+        ],
+        "opens": "09:30",
+        "closes": "19:30"
+      }
+    ]
+  },
+  "staticPages": {
+    "home": {
+      "path": "/",
+      "title": "Poorani Engineering Works | Stainless Steel Kitchen Equipment Manufacturer in Salem",
+      "description": "Poorani Engineering Works manufactures stainless steel equipment in Salem, Tamil Nadu, for bakeries, hotels, hostels, commercial kitchens and educational institutions.",
+      "robots": "index, follow",
+      "heading": "Wholesale and Retail Stainless Steel Equipment Manufacturer",
+      "changefreq": "weekly",
+      "priority": "1.0"
+    },
+    "about": {
+      "path": "/about",
+      "title": "About Poorani Engineering Works | Salem",
+      "description": "Learn about Poorani Engineering Works in Salem, Tamil Nadu — manufacturing durable stainless steel and glass equipment for bakeries, hostels and commercial kitchens since 2004.",
+      "robots": "index, follow",
+      "heading": "About Poorani Engineering Works",
+      "changefreq": "monthly",
+      "priority": "0.8"
+    },
+    "privacy": {
+      "path": "/privacy",
+      "title": "Privacy Policy | Poorani Engineering Works",
+      "description": "Read the Privacy Policy of Poorani Engineering Works to learn how customer enquiry details and personal information are handled and safeguarded.",
+      "robots": "index, follow",
+      "heading": "Privacy Policy",
+      "changefreq": "yearly",
+      "priority": "0.3"
+    },
+    "terms": {
+      "path": "/terms",
+      "title": "Terms and Conditions | Poorani Engineering Works",
+      "description": "Review the Terms and Conditions for orders, custom stainless steel fabrication, delivery, warranty and website usage at Poorani Engineering Works.",
+      "robots": "index, follow",
+      "heading": "Terms and Conditions",
+      "changefreq": "yearly",
+      "priority": "0.3"
+    },
+    "admin": {
+      "path": "/admin",
+      "title": "Admin Portal | Poorani Engineering Works",
+      "description": "Private admin dashboard for Poorani Engineering Works staff.",
+      "robots": "noindex, nofollow"
+    }
+  },
+  "categories": {
+    "Display counter": {
+      "title": "Stainless Steel Display Counters | Poorani Engineering Works",
+      "description": "Durable SS 304/202 glass display counters for bakeries, sweet shops and retail stores, manufactured in Salem with customizable sizes and LED display options.",
+      "related": ["Snacks counter", "Bainmarie counter", "Hotbox", "Oven", "Cake machine", "Tea stall"]
+    },
+    "Snacks counter": {
+      "title": "Stainless Steel Snacks Counters | Poorani Engineering Works",
+      "description": "Hygienic stainless steel snacks counters designed for bakeries, tea shops and food stalls, fabricated in Salem for daily commercial service.",
+      "related": ["Display counter", "Tea stall", "Fastfood counter", "Panipuri stall", "Roadside stall", "Juice stall"]
+    },
+    "Dining table": {
+      "title": "Stainless Steel Dining Tables | Poorani Engineering Works",
+      "description": "Strong, easy-to-clean stainless steel dining tables for hotels, hostels, canteens and educational institutions, made to order in Salem.",
+      "related": ["Chair", "Stool", "school desk &bench", "Standing table", "Folding table", "Working table"]
+    },
+    "Chair": {
+      "title": "Chairs & Seating | Poorani Engineering Works",
+      "description": "Durable seating solutions crafted for schools, dining areas and commercial spaces, supplied by Poorani Engineering Works in Salem.",
+      "related": ["Dining table", "Stool", "school desk &bench", "Standing table", "Folding table", "Baby cradle"]
+    },
+    "Tea stall": {
+      "title": "Stainless Steel Tea Stall Counters | Poorani Engineering Works",
+      "description": "Compact, heat-resistant stainless steel tea stall counters with under-counter storage and cylinder provision for beverage shops and cafes.",
+      "related": ["Snacks counter", "Juice stall", "Roadside stall", "Display counter", "Hotbox", "Working table"]
+    },
+    "Juice stall": {
+      "title": "Stainless Steel Juice Stall Counters | Poorani Engineering Works",
+      "description": "Moisture-resistant stainless steel juice stall counters built for hygienic beverage preparation in cafes, bakeries and food courts.",
+      "related": ["Tea stall", "Snacks counter", "Display counter", "Hand wash Sink", "Roadside stall", "Working table"]
+    },
+    "Working table": {
+      "title": "Stainless Steel Kitchen Working Tables | Poorani Engineering Works",
+      "description": "Commercial-grade SS 304 working tables designed for efficient food prep and industrial workflows in bakeries, hotels and hostels.",
+      "related": ["Hand wash Sink", "Racks", "Trolly", "Double range burner", "Triple range burner", "Folding table"]
+    },
+    "Hand wash Sink": {
+      "title": "Stainless Steel Hand Wash Sinks | Poorani Engineering Works",
+      "description": "Corrosion-resistant SS 304 hand wash sinks with deep bowl design and anti-clogging drain, built for commercial kitchens and workplaces.",
+      "related": ["Working table", "Watercan stand", "Racks", "Trolly", "Dining table", "Juice stall"]
+    },
+    "Dosa Kal": {
+      "title": "Commercial SS Dosa Kal (Burner Included) | Poorani Engineering Works",
+      "description": "Heavy-duty stainless steel dosa kal with polished MS/cast iron plate, waste oil trough and high-pressure burners for hotels and restaurants.",
+      "related": ["Single range burner", "Double range burner", "Triple range burner", "Appam Patra(Paniyaram Adupu)", "Uruli Stove", "Fastfood counter"]
+    },
+    "Bainmarie counter": {
+      "title": "SS Bainmarie Food Warmer Counters | Poorani Engineering Works",
+      "description": "Thermal-insulated SS 304 bainmarie counters in 4, 6 and 8 bowl options with hot water bath heating for catering and buffet serving.",
+      "related": ["Hotbox", "Display counter", "Fastfood counter", "Snacks counter", "Trolly", "Dining table"]
+    },
+    "Oven": {
+      "title": "Commercial Bakery Ovens | Poorani Engineering Works",
+      "description": "Insulated commercial deck ovens (9, 12 and 16 tray) engineered for consistent baking heat retention in bakeries and hotel kitchens.",
+      "related": ["Cake machine", "Domixer", "Display counter", "Hotbox", "Working table", "Racks"]
+    },
+    "Cake machine": {
+      "title": "Commercial Cake Mixing Machines | Poorani Engineering Works",
+      "description": "Heavy-duty planetary cake mixers in 10 kg and 20 kg capacities with SS 304 mixing bowls, built for bakeries and confectionery units.",
+      "related": ["Domixer", "Oven", "Display counter", "Working table", "Hotbox", "Racks"]
+    },
+    "Domixer": {
+      "title": "Commercial SS Dough Mixers | Poorani Engineering Works",
+      "description": "High-torque stainless steel dough mixers (40 kg capacity) built for intensive kneading in commercial bakeries, hotels and hostels.",
+      "related": ["Cake machine", "Oven", "Working table", "Racks", "Display counter", "Trolly"]
+    },
+    "Triple range burner": {
+      "title": "Commercial Triple Range Burners | Poorani Engineering Works",
+      "description": "Heavy-duty SS triple range high-pressure LPG burners with cast iron pan supports and spill trays for busy hotel and hostel kitchens.",
+      "related": ["Double range burner", "Single range burner", "Dosa Kal", "Uruli Stove", "Working table", "Tandoori Adupu"]
+    },
+    "Hotbox": {
+      "title": "Commercial SS & MS Hotboxes | Poorani Engineering Works",
+      "description": "Insulated stainless steel and MS hotboxes (2 to 8 tray options) with airtight door gaskets for catering and commercial food storage.",
+      "related": ["Bainmarie counter", "Display counter", "Oven", "Trolly", "Racks", "Fastfood counter"]
+    },
+    "Folding table": {
+      "title": "Stainless Steel Folding Tables | Poorani Engineering Works",
+      "description": "Portable, rust-proof stainless steel folding tables with reinforced hinges for outdoor catering, events and temporary kitchen setups.",
+      "related": ["Dining table", "Standing table", "Working table", "Chair", "Stool", "Bainmarie counter"]
+    },
+    "Shawarma machine": {
+      "title": "Commercial Shawarma Machines | Poorani Engineering Works",
+      "description": "Motorized SS 304 shawarma machines with ceramic burners and drip trays, available in single and double burner configurations for fast food outlets.",
+      "related": ["Fastfood counter", "BBQ", "Tandoori Adupu", "Snacks counter", "Dosa Kal", "Single range burner"]
+    },
+    "Double range burner": {
+      "title": "Commercial Double Range Burners | Poorani Engineering Works",
+      "description": "Dual high-efficiency stainless steel range burners with strong cast iron grills and removable spill trays for restaurants and canteens.",
+      "related": ["Single range burner", "Triple range burner", "Dosa Kal", "Uruli Stove", "Working table", "Hand wash Sink"]
+    },
+    "Single range burner": {
+      "title": "Commercial Single Range Burners | Poorani Engineering Works",
+      "description": "Compact heavy-duty single range LPG/PNG burners on reinforced SS frames, designed for large vessels in commercial and catering kitchens.",
+      "related": ["Double range burner", "Triple range burner", "Uruli Stove", "Dosa Kal", "Tandoori Adupu", "Working table"]
+    },
+    "Fastfood counter": {
+      "title": "Stainless Steel Fastfood Counters | Poorani Engineering Works",
+      "description": "Hygienic SS 304/202 fastfood counters with integrated prep surfaces, under-shelves and optional pan cuts for restaurants and street food setups.",
+      "related": ["Shawarma machine", "Snacks counter", "Dosa Kal", "Bainmarie counter", "Roadside stall", "Panipuri stall"]
+    },
+    "Watercan stand": {
+      "title": "Stainless Steel Watercan Stands | Poorani Engineering Works",
+      "description": "Sturdy, rust-resistant stainless steel watercan stands built for clean and convenient storage in homes, offices, hostels and hotels.",
+      "related": ["Hand wash Sink", "Racks", "Trolly", "Dining table", "Standing table", "Design pcs"]
+    },
+    "Design pcs": {
+      "title": "Custom Stainless Steel Design Pieces | Poorani Engineering Works",
+      "description": "Precision-crafted decorative and functional stainless steel design pieces fabricated in Salem for commercial, residential and industrial spaces.",
+      "related": ["SS Door", "Lamp cage", "Baby cradle", "Racks", "Watercan stand", "Display counter"]
+    },
+    "Standing table": {
+      "title": "Stainless Steel Standing Tables | Poorani Engineering Works",
+      "description": "Durable, easy-to-maintain stainless steel standing tables designed for dining, commercial and flexible use in restaurants, kitchens and institutions.",
+      "related": ["Dining table", "Folding table", "Tea stall", "Juice stall", "Snacks counter", "Stool"]
+    },
+    "Trolly": {
+      "title": "Stainless Steel Trolleys | Poorani Engineering Works",
+      "description": "Durable stainless steel trolley systems designed for efficient organization, smooth mobility and corrosion resistance in commercial kitchens and industries.",
+      "related": ["Racks", "Working table", "Hotbox", "Bainmarie counter", "Hand wash Sink", "Watercan stand"]
+    },
+    "Racks": {
+      "title": "Stainless Steel Storage Racks | Poorani Engineering Works",
+      "description": "Durable corrosion-resistant stainless steel racks for organized storage in commercial kitchens, bakeries, hostels and industries.",
+      "related": ["Trolly", "Working table", "Watercan stand", "Hand wash Sink", "Oven", "Display counter"]
+    },
+    "Panipuri stall": {
+      "title": "Panipuri Stalls | Poorani Engineering Works",
+      "description": "Custom panipuri stalls manufactured by Poorani Engineering Works in Salem for street vendors and commercial food service.",
+      "related": ["Roadside stall", "Snacks counter", "Fastfood counter", "Tea stall", "Juice stall", "Display counter"]
+    },
+    "Roadside stall": {
+      "title": "Roadside Stalls | Poorani Engineering Works",
+      "description": "Roadside food stalls manufactured by Poorani Engineering Works in Salem for street vendors, tea shops and snack businesses.",
+      "related": ["Panipuri stall", "Tea stall", "Juice stall", "Fastfood counter", "Snacks counter", "Dosa Kal"]
+    },
+    "Lamp cage": {
+      "title": "Stainless Steel Lamp Cages | Poorani Engineering Works",
+      "description": "Corrosion-resistant stainless steel lamp cages designed to protect lighting fixtures in industrial, commercial and outdoor applications.",
+      "related": ["Design pcs", "SS Door", "Racks", "Watercan stand", "Baby cradle", "Working table"]
+    },
+    "Baby cradle": {
+      "title": "Baby Cradles | Poorani Engineering Works",
+      "description": "Strong, safe and easy-to-maintain baby cradles designed for durability and stability for both home and institutional use.",
+      "related": ["Chair", "Stool", "SS Door", "Design pcs", "Watercan stand", "Dining table"]
+    },
+    "Appam Patra(Paniyaram Adupu)": {
+      "title": "Appam Patra (Paniyaram Adupu) | Poorani Engineering Works",
+      "description": "Durable appam patra and paniyaram adupu units designed for uniform heat distribution and everyday cooking in commercial kitchens.",
+      "related": ["Dosa Kal", "Single range burner", "Double range burner", "Uruli Stove", "Tandoori Adupu", "Fastfood counter"]
+    },
+    "Tandoori Adupu": {
+      "title": "Tandoori Adupu | Poorani Engineering Works",
+      "description": "Commercial tandoori adupu units manufactured by Poorani Engineering Works in Salem for hotels, restaurants and commercial kitchens.",
+      "related": ["BBQ", "Shawarma machine", "Triple range burner", "Dosa Kal", "Single range burner", "Appam Patra(Paniyaram Adupu)"]
+    },
+    "Uruli Stove": {
+      "title": "Uruli Stoves | Poorani Engineering Works",
+      "description": "Commercial uruli stoves manufactured by Poorani Engineering Works in Salem for hotels, catering setups and commercial kitchens.",
+      "related": ["Single range burner", "Double range burner", "Triple range burner", "Dosa Kal", "Tandoori Adupu", "Appam Patra(Paniyaram Adupu)"]
+    },
+    "BBQ": {
+      "title": "BBQ Units | Poorani Engineering Works",
+      "description": "Commercial BBQ units manufactured by Poorani Engineering Works in Salem for restaurants, outdoor setups and food businesses.",
+      "related": ["Tandoori Adupu", "Shawarma machine", "Fastfood counter", "Roadside stall", "Single range burner", "Folding table"]
+    },
+    "SS Door": {
+      "title": "Stainless Steel Doors | Poorani Engineering Works",
+      "description": "Strong, corrosion-resistant stainless steel doors fabricated in Salem for commercial, industrial and residential applications.",
+      "related": ["Design pcs", "Lamp cage", "Racks", "Working table", "Hand wash Sink", "Baby cradle"]
+    },
+    "Stool": {
+      "title": "Stools | Poorani Engineering Works",
+      "description": "Sturdy, easy-to-maintain stools designed for schools, dining areas, hostels and commercial spaces, supplied from Salem.",
+      "related": ["Chair", "Dining table", "Standing table", "school desk &bench", "Folding table", "Tea stall"]
+    },
+    "school desk &bench": {
+      "title": "School Desks & Benches | Poorani Engineering Works",
+      "description": "Durable seating and desk solutions for schools, dining areas and institutional spaces, manufactured by Poorani Engineering Works in Salem.",
+      "related": ["Dining table", "Chair", "Stool", "Folding table", "Racks", "Watercan stand"]
+    }
+  }
+}
+

@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { SEO } from "@/components/SEO";
+import { STATIC_PAGES_SEO } from "@/seo/seoConfig";
 import {
   AlertCircle,
   CheckCircle2,
@@ -381,6 +383,11 @@ export default function AdminDashboard() {
   if (!token) {
     return (
       <div className="min-h-screen bg-secondary flex items-center justify-center p-4 sm:p-6">
+        <SEO
+          title={STATIC_PAGES_SEO.admin.title}
+          description={STATIC_PAGES_SEO.admin.description}
+          robots="noindex, nofollow"
+        />
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -472,6 +479,11 @@ export default function AdminDashboard() {
   // ------------------------- Dashboard View -------------------------
   return (
     <div className="min-h-screen bg-secondary text-foreground">
+      <SEO
+        title={STATIC_PAGES_SEO.admin.title}
+        description={STATIC_PAGES_SEO.admin.description}
+        robots="noindex, nofollow"
+      />
       {/* Top Bar */}
       <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">

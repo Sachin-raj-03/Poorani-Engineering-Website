@@ -2,6 +2,7 @@
 import React from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import { Link } from 'react-router-dom';
 import { Factory, Phone, Mail, MapPin, Clock } from 'lucide-react';
 
 interface FooterLink {
@@ -26,21 +27,29 @@ const allCategories = [
     "Tandoori Adupu", "Uruli Stove", "BBQ", "SS Door", "Stool", "school desk & bench"
 ];
 
+const FOOTER_CATEGORY_CANONICAL_MAP: Record<string, string> = {
+    "Appam Patra": "Appam Patra(Paniyaram Adupu)",
+    "school desk & bench": "school desk &bench",
+};
+
+const getCanonicalCategory = (label: string) =>
+    FOOTER_CATEGORY_CANONICAL_MAP[label] || label;
+
 const footerLinks: FooterSection[] = [
 	{
 		label: 'Our Products',
         isProducts: true,
 		links: allCategories.map(cat => ({
             title: cat,
-            href: `/explore/${encodeURIComponent(cat)}`
+            href: `/explore/${encodeURIComponent(getCanonicalCategory(cat))}`
         })),
 	},
 	{
 		label: 'Company',
 		links: [
-			{ title: 'About Us', href: '#mission' },
-			{ title: 'Enquiry', href: '#inquiry' },
-			{ title: 'Browse Gallery', href: '#products' },
+			{ title: 'About Us', href: '/about' },
+			{ title: 'Enquiry', href: '/#inquiry' },
+			{ title: 'Browse Gallery', href: '/#products' },
 			{ title: 'Privacy Policy', href: '/privacy' },
 			{ title: 'Terms & Conditions', href: '/terms' },
 		],
@@ -133,13 +142,13 @@ export function Footer() {
 								<h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-foreground mb-8 border-l-2 border-primary pl-4">Full Product List</h3>
 								<div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3">
 									{allCategories.map((cat) => (
-										<a
+										<Link
 											key={cat}
-											href={`/explore/${encodeURIComponent(cat)}`}
+											to={`/explore/${encodeURIComponent(getCanonicalCategory(cat))}`}
 											className="text-muted-foreground hover:text-blue-500 text-[11px] font-bold uppercase tracking-wider transition-all duration-300 hover:translate-x-1"
 										>
 											{cat}
-										</a>
+										</Link>
 									))}
 								</div>
 							</AnimatedContainer>
@@ -152,12 +161,21 @@ export function Footer() {
 								<ul className="space-y-4">
 									{footerLinks[1].links.map((link) => (
 										<li key={link.title}>
-											<a
-												href={link.href}
-												className="text-muted-foreground hover:text-foreground text-xs font-black uppercase tracking-widest transition-all duration-300 inline-block"
-											>
-												{link.title}
-											</a>
+											{link.href.startsWith('/') && !link.href.includes('#') ? (
+												<Link
+													to={link.href}
+													className="text-muted-foreground hover:text-foreground text-xs font-black uppercase tracking-widest transition-all duration-300 inline-block"
+												>
+													{link.title}
+												</Link>
+											) : (
+												<a
+													href={link.href}
+													className="text-muted-foreground hover:text-foreground text-xs font-black uppercase tracking-widest transition-all duration-300 inline-block"
+												>
+													{link.title}
+												</a>
+											)}
 										</li>
 									))}
 								</ul>

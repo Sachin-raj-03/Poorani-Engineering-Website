@@ -18,6 +18,14 @@ import {
   useCustomerRequests,
 } from "@/components/CustomerRequestModals";
 import AdminDashboard from "@/components/AdminDashboard";
+import { SEO } from "@/components/SEO";
+import {
+  LOCAL_BUSINESS_SCHEMA,
+  STATIC_PAGES_SEO,
+  buildBreadcrumbSchema,
+  getCanonicalUrl,
+  getCategorySeo,
+} from "@/seo/seoConfig";
 import {
   Stories,
   StoriesContent,
@@ -616,17 +624,36 @@ const CategoryPage = () => {
   };
 
   const [errorStatus, setErrorStatus] = useState<string | null>(null);
+  const categorySeo = React.useMemo(() => getCategorySeo(categoryName), [categoryName]);
+  const displayCategoryName = categorySeo?.categoryName || categoryName || "";
 
-  const commonDescription = categoryDescriptions[categoryName || ""] || 
-    `Discover our premium range of ${categoryName} manufacturing equipment. Precisely engineered for maximum durability, commercial hygiene, and everyday operational efficiency. All products adapt perfectly to intensive industrial usage, ensuring long-lasting performance and sleek integration into your professional environment.`;
+  const commonDescription =
+    categoryDescriptions[displayCategoryName] ||
+    categorySeo?.description ||
+    "Browse stainless steel equipment manufactured by Poorani Engineering Works in Salem, Tamil Nadu.";
 
-  const currentSpecs = technicalSpecs[categoryName || ""];
+  const currentSpecs = technicalSpecs[displayCategoryName];
+  const breadcrumbSchema = React.useMemo(
+    () =>
+      categorySeo
+        ? buildBreadcrumbSchema(categorySeo.categoryName, categorySeo.canonicalUrl)
+        : null,
+    [categorySeo]
+  );
 
   useEffect(() => {
-    if (!categoryName) return;
+    if (!categorySeo) {
+      setProducts([]);
+      setLoading(false);
+      setErrorStatus(null);
+      setSelectedIndex(null);
+      window.scrollTo(0, 0);
+      return;
+    }
 
+    const activeCategory = categorySeo.categoryName;
     const controller = new AbortController();
-    const cached = readGalleryCache(categoryName);
+    const cached = readGalleryCache(activeCategory);
 
     if (cached && retryCount === 0) {
       setProducts(cached.items);
@@ -655,7 +682,7 @@ const CategoryPage = () => {
         slowTimer = window.setTimeout(() => setSlowServer(true), 3500);
 
         const params = new URLSearchParams({
-          category: categoryName,
+          category: activeCategory,
           limit: String(GALLERY_PAGE_SIZE),
           paginated: "true",
         });
@@ -681,7 +708,7 @@ const CategoryPage = () => {
         setProducts(normalized.items);
         setNextCursor(normalized.next_cursor);
         setHasMore(normalized.has_more);
-        writeGalleryCache(categoryName, normalized);
+        writeGalleryCache(activeCategory, normalized);
       } catch (error) {
         if (controller.signal.aborted) return;
         console.error("Failed to fetch products:", error);
@@ -779,8 +806,42 @@ const CategoryPage = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedIndex, carouselApi]);
 
+  if (!categorySeo) {
+    return (
+      <div className="min-h-screen bg-background text-foreground py-32 px-6 md:px-10">
+        <SEO
+          title="Category Not Found | Poorani Engineering Works"
+          description="The requested product category could not be found. Browse all stainless steel equipment categories from Poorani Engineering Works."
+          robots="noindex, follow"
+        />
+        <div className="container mx-auto max-w-2xl text-center py-20 bg-secondary border border-border rounded-[2.5rem] shadow-sm">
+          <Package className="w-16 h-16 text-muted-foreground mx-auto mb-6 opacity-50" />
+          <h1 className="text-3xl md:text-5xl font-bold uppercase tracking-tight mb-4 text-foreground">
+            Category Not Found
+          </h1>
+          <p className="text-muted-foreground font-medium mb-10 px-6">
+            We couldn&apos;t find a product category matching &ldquo;{categoryName}&rdquo;. Explore our full range of stainless steel equipment below.
+          </p>
+          <Link
+            to="/#products"
+            className="inline-flex items-center gap-2 bg-foreground text-background px-8 py-4 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-primary hover:text-white transition-all shadow-lg"
+          >
+            <ChevronLeft className="w-4 h-4" /> Browse All Categories
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground py-32 px-6 md:px-10">
+      <SEO
+        title={categorySeo.title}
+        description={categorySeo.description}
+        canonicalUrl={categorySeo.canonicalUrl}
+        robots="index, follow"
+        structuredData={breadcrumbSchema}
+      />
       <div className="container mx-auto">
         <button 
           onClick={() => navigate('/')}
@@ -820,7 +881,7 @@ const CategoryPage = () => {
           className="mb-12 max-w-4xl overflow-hidden rounded-[2.5rem] border border-border bg-secondary shadow-sm"
         >
           <div className="p-8 md:p-12">
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-primary mb-8">Category Overview</h3>
+            <h2 className="text-[10px] font-black uppercase tracking-widest text-primary mb-8">Category Overview</h2>
             <p className="text-foreground text-lg font-bold tracking-tight leading-relaxed italic">
               {commonDescription}
             </p>
@@ -913,7 +974,7 @@ const CategoryPage = () => {
                             <LightboxImage
                               src={fullSrc}
                               fallbackSrc={previewSrc}
-                              alt={p.name || "Full view"}
+                              alt={`${p.name || displayCategoryName} - Photo ${i + 1} | Poorani Engineering Works`}
                               isActive={i === selectedIndex}
                             />
                           ) : (
@@ -1010,7 +1071,7 @@ const CategoryPage = () => {
                     onClick={() => setSelectedIndex(idx)}
                   >
                     <StoryImage
-                      alt={product.name || `${categoryName} Item`}
+                      alt={`${product.name || displayCategoryName} - Photo ${idx + 1} | Poorani Engineering Works`}
                       src={product.gallery_url || product.image_url}
                       fallbackSrc={product.image_url}
                       loading={idx < 4 ? "eager" : "lazy"}
@@ -1067,7 +1128,7 @@ const CategoryPage = () => {
             className="mb-12 max-w-4xl overflow-hidden rounded-[2.5rem] border border-border bg-secondary shadow-sm"
           >
             <div className="p-8 md:p-12">
-              <h3 className="text-[10px] font-black uppercase tracking-widest text-primary mb-8">Technical Specifications</h3>
+              <h2 className="text-[10px] font-black uppercase tracking-widest text-primary mb-8">Technical Specifications</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                 <div className="space-y-6">
                   {[
@@ -1085,9 +1146,9 @@ const CategoryPage = () => {
                 </div>
                 
                 <div className="bg-background rounded-2xl p-8 border border-border relative overflow-hidden group shadow-inner">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-8 flex items-center gap-2">
+                  <h3 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-8 flex items-center gap-2">
                     <div className="w-1.5 h-1.5 rounded-full bg-primary" /> Key Features
-                  </h4>
+                  </h3>
                   <ul className="space-y-5">
                     {currentSpecs.features.map((feature, i) => (
                       <li key={i} className="flex items-center gap-4">
@@ -1102,6 +1163,25 @@ const CategoryPage = () => {
               </div>
             </div>
           </motion.div>
+        )}
+
+        {categorySeo.related.length > 0 && (
+          <section className="mt-16 pt-12 border-t border-border">
+            <h2 className="text-xl md:text-2xl font-black uppercase tracking-tight mb-6 text-foreground">
+              Related Categories
+            </h2>
+            <div className="flex flex-wrap gap-3">
+              {categorySeo.related.map((rel) => (
+                <Link
+                  key={rel}
+                  to={`/explore/${encodeURIComponent(rel)}`}
+                  className="px-5 py-3 rounded-xl bg-secondary border border-border text-xs font-black uppercase tracking-wider text-foreground hover:bg-primary hover:text-white hover:border-primary transition-all shadow-sm"
+                >
+                  {rel}
+                </Link>
+              ))}
+            </div>
+          </section>
         )}
 
       </div>
@@ -1462,6 +1542,12 @@ const PrivacyPage = () => {
 
   return (
     <div className="min-h-screen bg-background pt-32 pb-20">
+      <SEO
+        title={STATIC_PAGES_SEO.privacy.title}
+        description={STATIC_PAGES_SEO.privacy.description}
+        canonicalUrl={getCanonicalUrl(STATIC_PAGES_SEO.privacy.path)}
+        robots="index, follow"
+      />
       <div className="container mx-auto px-6 md:px-10 max-w-4xl">
         <h1 className="text-4xl md:text-6xl font-black text-foreground uppercase tracking-tighter mb-12">Privacy <span className="text-muted-foreground/40">Policy</span></h1>
         
@@ -1542,6 +1628,12 @@ const TermsPage = () => {
 
   return (
     <div className="min-h-screen bg-background pt-32 pb-20">
+      <SEO
+        title={STATIC_PAGES_SEO.terms.title}
+        description={STATIC_PAGES_SEO.terms.description}
+        canonicalUrl={getCanonicalUrl(STATIC_PAGES_SEO.terms.path)}
+        robots="index, follow"
+      />
       <div className="container mx-auto px-6 md:px-10 max-w-4xl">
         <h1 className="text-4xl md:text-6xl font-black text-foreground uppercase tracking-tighter mb-12">Terms & <span className="text-muted-foreground/40">Conditions</span></h1>
         
@@ -1640,6 +1732,13 @@ const AboutPage = () => {
 
   return (
     <div className="min-h-screen bg-background pt-32 pb-20">
+      <SEO
+        title={STATIC_PAGES_SEO.about.title}
+        description={STATIC_PAGES_SEO.about.description}
+        canonicalUrl={getCanonicalUrl(STATIC_PAGES_SEO.about.path)}
+        robots="index, follow"
+        localBusinessSchema={LOCAL_BUSINESS_SCHEMA}
+      />
       <div className="container mx-auto px-6 md:px-10 max-w-4xl">
         <h1 className="text-5xl md:text-8xl font-black text-foreground uppercase tracking-tighter leading-none mb-12 italic font-times">
           About <br /> <span className="text-muted-foreground/40">Us</span>
@@ -1827,6 +1926,13 @@ export default function App() {
         <Routes>
           <Route path="/" element={
             <>
+              <SEO
+                title={STATIC_PAGES_SEO.home.title}
+                description={STATIC_PAGES_SEO.home.description}
+                canonicalUrl={getCanonicalUrl(STATIC_PAGES_SEO.home.path)}
+                robots="index, follow"
+                localBusinessSchema={LOCAL_BUSINESS_SCHEMA}
+              />
               <Hero />
               <Categories />
               <Inquiry />
