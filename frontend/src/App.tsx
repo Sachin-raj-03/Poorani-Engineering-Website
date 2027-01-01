@@ -1746,7 +1746,7 @@ const AboutPage = () => {
 
 
 const Inquiry = () => {
-  const { openCallbackModal } = useCustomerRequests();
+  const { openCallbackModal, openEnquiryModal } = useCustomerRequests();
   return (
     <section id="inquiry" className="py-24 bg-background border-t border-border">
       <div className="container mx-auto px-6 md:px-10 text-center">
@@ -1761,7 +1761,13 @@ const Inquiry = () => {
           >
             <PhoneCall className="w-4 h-4" /> Request a Callback
           </button>
-          <a href="mailto:pooranieng01@gmail.com" className="bg-secondary text-foreground border border-border px-10 py-5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-foreground hover:text-background transition-all shadow-sm">Send Email</a>
+          <button
+            type="button"
+            onClick={() => openEnquiryModal()}
+            className="bg-secondary text-foreground border border-border px-10 py-5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-foreground hover:text-background transition-all shadow-sm inline-flex items-center gap-2"
+          >
+            <Send className="w-4 h-4" /> Enquiry Form
+          </button>
         </div>
       </div>
     </section>

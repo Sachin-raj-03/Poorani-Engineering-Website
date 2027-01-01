@@ -245,20 +245,14 @@ const SuccessView = ({
       </div>
     </div>
 
-    <div className="flex flex-col sm:flex-row gap-3 pt-2">
+    <div className="pt-2">
       <button
         type="button"
         onClick={onClose}
-        className="flex-1 bg-foreground text-background py-3.5 px-6 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-primary hover:text-white transition-all shadow-sm"
+        className="w-full bg-foreground text-background py-3.5 px-6 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-primary hover:text-white transition-all shadow-sm"
       >
         Done
       </button>
-      <a
-        href="tel:+919384543135"
-        className="flex-1 bg-secondary text-foreground border border-border py-3.5 px-6 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-muted transition-all text-center inline-flex items-center justify-center gap-2"
-      >
-        <Phone className="w-3.5 h-3.5 text-primary" /> Call Now
-      </a>
     </div>
   </motion.div>
 );
