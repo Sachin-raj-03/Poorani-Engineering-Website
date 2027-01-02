@@ -7,6 +7,7 @@ export const LOCAL_BUSINESS_SCHEMA = seoData.localBusinessSchema;
 export const STATIC_PAGES_SEO = seoData.staticPages;
 
 export interface CategorySeoEntry {
+  h1?: string;
   title: string;
   description: string;
   related: string[];
@@ -27,6 +28,7 @@ export function getCategoryCanonicalUrl(categoryName: string): string {
 
 export function getCategorySeo(rawCategoryName: string | undefined): {
   categoryName: string;
+  h1: string;
   title: string;
   description: string;
   canonicalUrl: string;
@@ -43,6 +45,7 @@ export function getCategorySeo(rawCategoryName: string | undefined): {
   if (!entry) return null;
   return {
     categoryName: decoded,
+    h1: entry.h1 || decoded,
     title: entry.title,
     description: entry.description,
     canonicalUrl: getCategoryCanonicalUrl(decoded),

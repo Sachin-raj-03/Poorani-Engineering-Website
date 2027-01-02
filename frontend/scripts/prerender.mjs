@@ -214,13 +214,14 @@ for (const key of ["about", "privacy", "terms"]) {
 // 4. Dynamic category pages (/explore/:categoryName)
 let categoryCount = 0;
 for (const [name, info] of Object.entries(seoData.categories)) {
+  const displayH1 = info.h1 || name;
   const canonicalUrl = `${seoData.siteUrl}/explore/${encodeURIComponent(name)}`;
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: `${seoData.siteUrl}/` },
-      { "@type": "ListItem", position: 2, name, item: canonicalUrl },
+      { "@type": "ListItem", position: 2, name: displayH1, item: canonicalUrl },
     ],
   };
 
@@ -242,8 +243,8 @@ for (const [name, info] of Object.entries(seoData.categories)) {
       canonicalUrl,
       jsonLdBlocks: [{ id: "breadcrumb", data: breadcrumbSchema }],
       rootFallbackHtml: `<main><nav aria-label="Breadcrumb"><a href="/">Home</a> / ${escapeHtml(
-        name
-      )}</nav><h1>${escapeHtml(name)}</h1><section><h2>Category Overview</h2><p>${escapeHtml(
+        displayH1
+      )}</nav><h1>${escapeHtml(displayH1)}</h1><section><h2>Category Overview</h2><p>${escapeHtml(
         info.description
       )}</p></section>${
         relatedLinksHtml
