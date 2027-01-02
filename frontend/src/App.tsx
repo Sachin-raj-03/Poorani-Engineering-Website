@@ -1387,7 +1387,6 @@ const CategoryModal = ({ category, onClose }: { category: any, onClose: () => vo
 };
 
 const CategoryCard = ({ title, img, img480, width, height, altText, items, icon: Icon, onExplore }: CategoryCardProps) => {
-  const { openEnquiryModal } = useCustomerRequests();
   const displayAlt = altText || `${CATEGORY_SEO_MAP[title]?.h1 || title} manufactured by Poorani Engineering in Salem`;
   return (
   <div className="relative h-full rounded-2xl border border-border p-1 md:p-1.5 transition-all group shadow-sm hover:shadow-md">
@@ -1426,21 +1425,9 @@ const CategoryCard = ({ title, img, img480, width, height, altText, items, icon:
             ))}
           </ul>
         )}
-        <div className="flex flex-col gap-2">
-          <div 
-            className="w-full py-2 md:py-3 rounded-lg md:rounded-xl border border-border text-muted-foreground font-black text-[9px] md:text-xs uppercase tracking-widest group-hover:bg-primary group-hover:text-white group-hover:border-primary transition-all text-center shadow-sm">
-            Explore Category
-          </div>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              openEnquiryModal(title);
-            }}
-            className="w-full py-2 md:py-3 rounded-lg md:rounded-xl bg-foreground text-background font-black text-[9px] md:text-xs uppercase tracking-widest hover:bg-primary hover:text-white transition-all text-center shadow-sm"
-          >
-            Enquire Now
-          </button>
+        <div
+          className="w-full py-2 md:py-3 rounded-lg md:rounded-xl border border-border text-muted-foreground font-black text-[9px] md:text-xs uppercase tracking-widest group-hover:bg-primary group-hover:text-white group-hover:border-primary transition-all text-center shadow-sm">
+          Explore Category
         </div>
       </div>
     </motion.div>
