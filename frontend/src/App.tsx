@@ -405,7 +405,7 @@ const CategoryPage = () => {
       category: "Commercial Furniture",
       grade: "SS 304 / 202 Grade",
       standard: "Heavy Duty Construction",
-      dimensions: "36 × 24 × 30 inches\(4-Seater Bakery Table)\n 48 × 36 × 30 inches (4-Seater Restaurant Table)\n72 × 36 × 30 inches(6-Seater Restaurant Table)\n(Custom size available as per requirement)",
+      dimensions: "36 × 24 × 30 inches (4-Seater Bakery Table)\n 48 × 36 × 30 inches (4-Seater Restaurant Table)\n72 × 36 × 30 inches(6-Seater Restaurant Table)\n(Custom size available as per requirement)",
       features: [
         "Premium SS 304 / 202 Grades",
         "High Load Bearing Capacity",
@@ -439,7 +439,7 @@ const CategoryPage = () => {
       features: [
         "Pure SS 304 for Superior Hygiene",
         "Deep Single Bowl Design",
-        "Integrated Splash-guard Bnck",
+        "Integrated Splash-guard Back",
         "Anti-clogging Drain System",
         "Mirror Finish for Professional Look",
         "Wall-mount or Floor-standing Options"
@@ -537,7 +537,7 @@ const CategoryPage = () => {
       category: "Food Storage & Catering",
       grade: "SS 304 / 202",
       standard: "Heat Insulation",
-      dimensions: "8 Tray / 6 Tray /4 Tary / 2 Tray\n(Custom size available as per requirement)",
+      dimensions: "8 Tray / 6 Tray /4 Tray / 2 Tray\n(Custom size available as per requirement)",
       features: [
         "Thermal Insulation",
         "Interior for Food Safety",
@@ -1196,25 +1196,30 @@ const Hero = () => {
         <div className="absolute inset-0 bg-gradient-to-tr from-background/50 via-background/10 to-transparent z-10" />
         <img 
           src="/landing_page_white.png" 
-          alt="Metal Fabrication Background"
+          alt="Poorani Engineering stainless steel equipment manufacturing in Salem"
           className="w-full h-full object-cover opacity-80"
         />
       </div>
 
       <div className="container mx-auto px-6 md:px-10 relative z-20 py-32">
-        <div className="max-w-3xl">
+        <div className="max-w-4xl">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1 }}
           >
-            <h1 className="text-4xl sm:text-5xl md:text-8xl font-bebas leading-none tracking-wider mb-6 md:mb-10 mt-16 md:mt-20 text-black uppercase drop-shadow-sm">
-              Wholesale and <br /> 
-              <span className="text-primary">Retail</span>
+            <p className="text-xs sm:text-sm font-black uppercase tracking-[0.3em] text-primary mt-16 md:mt-20 mb-4">
+              Wholesale and Retail
+            </p>
+            <h1 className="text-3xl sm:text-5xl md:text-7xl font-bebas leading-[1.02] tracking-wider mb-6 md:mb-8 text-black uppercase drop-shadow-sm">
+              Stainless Steel Bakery, Hotel &amp; Commercial Kitchen <span className="text-primary">Equipment Manufacturer</span>
             </h1>
             
-            <p className="text-base md:text-xl text-black max-w-xl leading-relaxed mb-10 md:mb-12 font-medium border-l-2 border-primary/30 pl-6">
-              We are leading manufacturer of comprehensive stainless steel products, specializing in high-performance equipment's For Bakeries, Hotels, Educational Institutions, Pavilion (Mandapam) And Commercial Kitchens Etc…!
+            <p className="text-base md:text-xl text-black max-w-2xl leading-relaxed mb-6 font-medium border-l-2 border-primary/30 pl-6">
+              Poorani Engineering manufactures durable stainless steel equipment in Salem, Tamil Nadu, for bakeries, hotels, hostels, educational institutions, pavilion (mandapam) and commercial kitchens. Visit our Salem location or contact us for supply across Tamil Nadu.
+            </p>
+            <p className="inline-block text-xs sm:text-sm font-bold uppercase tracking-widest text-foreground/80 bg-white/75 backdrop-blur-sm border border-border px-4 py-2 rounded-xl shadow-sm">
+              Manufacturing in Salem, Tamil Nadu | Supplying across Tamil Nadu
             </p>
           </motion.div>
         </div>
@@ -1458,7 +1463,7 @@ const Categories = () => {
                 From tea stalls, juice counters, and fast food setups to burners, ovens, sinks, and bainmarie units, every product is crafted using high-quality materials to ensure long-lasting reliability and easy maintenance. We also manufacture utility products such as water can stands, stainless steel doors, lamp cages, and specialized items like baby cradles and appam patra.
               </p>
               <p>
-                Our products are ideal for bakeries, hotels, restaurants, street vendors, institutions, and industrial applications—delivering both functionality and a clean, professional finish.
+                Our products are ideal for bakeries, hotels, hostels, restaurants, street vendors, educational institutions and commercial kitchens — manufactured at our Salem facility and supplied across Tamil Nadu. Customers are welcome to visit our location in Salem to discuss standard or custom requirements.
               </p>
             </div>
           </div>

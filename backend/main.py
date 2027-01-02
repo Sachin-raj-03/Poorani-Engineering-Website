@@ -430,8 +430,20 @@ def get_product_subfolders() -> List[Dict[str, str]]:
     return folders
 
 
+# Explicit category aliases where public route spelling differs from Cloudinary folder name.
+# Preserves public routes (e.g. /explore/Trolly) and existing Cloudinary folders (products/Trolley).
+CATEGORY_ALIASES: Dict[str, str] = {
+    "trolly": "trolley",
+}
+
+
+def resolve_category_target(category: str) -> str:
+    normalized = normalize_name(category)
+    return CATEGORY_ALIASES.get(normalized, normalized)
+
+
 def match_folders(target_category: str, folders: List[Dict[str, str]]) -> List[Dict[str, str]]:
-    target = normalize_name(target_category)
+    target = resolve_category_target(target_category)
     if not target:
         return []
     return [
@@ -476,7 +488,7 @@ def fallback_scan_category(category: str) -> List[Tuple[dict, str]]:
     Fallback if `api.subfolders('products')` fails.
     Paginates through all `products/*` images safely beyond the 500 cap.
     """
-    target = normalize_name(category)
+    target = resolve_category_target(category)
     paired: List[Tuple[dict, str]] = []
     next_cursor: Optional[str] = None
 
