@@ -356,6 +356,9 @@ def to_product(res: dict, actual_folder: str, category: str) -> dict:
     thumbnail_url = build_cloudinary_url(
         secure_url, "f_auto,q_auto:eco,c_fill,g_auto,w_200,h_160"
     )
+    card_url = build_cloudinary_url(
+        secure_url, "f_auto,q_auto,c_limit,w_480"
+    )
     gallery_url = build_cloudinary_url(
         secure_url, "f_auto,q_auto,c_limit,w_800"
     )
@@ -370,6 +373,7 @@ def to_product(res: dict, actual_folder: str, category: str) -> dict:
         "description": f"Premium {display_name} manufactured by Poorani Engineering Works.",
         "image_url": gallery_url,
         "thumbnail_url": thumbnail_url,
+        "card_url": card_url,
         "gallery_url": gallery_url,
         "full_url": full_url,
         "specifications": {"material": "SS304", "origin": "Salem, India"},
@@ -570,6 +574,7 @@ async def get_products(
                 "description": "Heavy-duty range.",
                 "image_url": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=800&auto=format&q=80",
                 "thumbnail_url": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=200&auto=format&q=60",
+                "card_url": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=480&auto=format&q=75",
                 "gallery_url": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=800&auto=format&q=80",
                 "full_url": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=1600&auto=format&q=80",
                 "specifications": {"material": "SS304"},
