@@ -89,217 +89,505 @@
       "h1": "Stainless Steel Display Counters",
       "title": "SS Display Counter Manufacturer Salem | Poorani Engineering",
       "description": "SS 304/202 glass display counters with LED and multi-shelf options for bakeries and sweet shops. Made in Salem, supplied throughout Tamil Nadu.",
-      "related": ["Snacks counter", "Bainmarie counter", "Oven", "Cake machine", "Domixer", "Hotbox"]
+      "related": [
+        "Snacks counter",
+        "Bainmarie counter",
+        "Oven",
+        "Cake machine",
+        "Domixer",
+        "Hotbox"
+      ],
+      "cardImage": "/Images%20of%20Cards/displaycounter_card_img.webp"
     },
     "Snacks counter": {
       "h1": "Stainless Steel Snacks Counters",
       "title": "SS Snacks Counter Manufacturer Salem | Poorani Engineering",
       "description": "Hygienic SS 304/202 snacks counters with glass shelves and optional LED lighting for daily service. Built at our Salem unit for Tamil Nadu buyers.",
-      "related": ["Display counter", "Tea stall", "Fastfood counter", "Panipuri stall", "Roadside stall", "Juice stall"]
+      "related": [
+        "Display counter",
+        "Tea stall",
+        "Fastfood counter",
+        "Panipuri stall",
+        "Roadside stall",
+        "Juice stall"
+      ],
+      "cardImage": "/Images%20of%20Cards/Snacks%20counter_img.webp"
     },
     "Dining table": {
       "h1": "Stainless Steel Dining Tables",
       "title": "SS Dining Table Manufacturer Salem | Poorani Engineering",
       "description": "4-seater and 6-seater SS, granite or glass top dining tables for hotels, bakeries and hostels. Made to order in Salem for buyers in Tamil Nadu.",
-      "related": ["Chair", "Stool", "school desk &bench", "Standing table", "Folding table", "Hand wash Sink"]
+      "related": [
+        "Chair",
+        "Stool",
+        "school desk &bench",
+        "Standing table",
+        "Folding table",
+        "Hand wash Sink"
+      ],
+      "cardImage": "/Images%20of%20Cards/Dinning%20Table_img.webp"
     },
     "Chair": {
       "h1": "Commercial Chairs & Seating",
       "title": "Commercial Chairs Supplier Salem | Poorani Engineering",
       "description": "Sturdy chairs for dining halls, schools and commercial spaces by Poorani Engineering, Salem. Wholesale and retail supply across Tamil Nadu.",
-      "related": ["Dining table", "Stool", "school desk &bench", "Standing table", "Folding table", "Baby cradle"]
+      "related": [
+        "Dining table",
+        "Stool",
+        "school desk &bench",
+        "Standing table",
+        "Folding table",
+        "Baby cradle"
+      ],
+      "cardImage": "/Images%20of%20Cards/Chair_img.webp"
     },
     "Tea stall": {
       "h1": "Stainless Steel Tea Stall Counters",
       "title": "SS Tea Stall Counter Manufacturer | Poorani Engineering",
       "description": "Heat-resistant SS 304/202 tea stall counters with under-counter storage and cylinder space. Fabricated in Salem for tea shops in Tamil Nadu.",
-      "related": ["Snacks counter", "Juice stall", "Roadside stall", "Panipuri stall", "Display counter", "Hotbox"]
+      "related": [
+        "Snacks counter",
+        "Juice stall",
+        "Roadside stall",
+        "Panipuri stall",
+        "Display counter",
+        "Hotbox"
+      ],
+      "cardImage": "/Images%20of%20Cards/Teashall_card_img.webp"
     },
     "Juice stall": {
       "h1": "Stainless Steel Juice Stall Counters",
       "title": "SS Juice Stall Counter Salem | Poorani Engineering",
       "description": "Moisture-resistant, food-safe SS 304/202 juice stall counters for clean beverage prep. Custom built in Salem and supplied across Tamil Nadu.",
-      "related": ["Tea stall", "Snacks counter", "Display counter", "Hand wash Sink", "Roadside stall", "Standing table"]
+      "related": [
+        "Tea stall",
+        "Snacks counter",
+        "Display counter",
+        "Hand wash Sink",
+        "Roadside stall",
+        "Standing table"
+      ],
+      "cardImage": "/Images%20of%20Cards/Juice%20stall_img.webp"
     },
     "Working table": {
       "h1": "Stainless Steel Working Tables",
       "title": "SS Working Table Manufacturer Salem | Poorani Engineering",
       "description": "Commercial SS 304/202 kitchen working tables with under-shelf and adjustable feet. Custom-built at our Salem workshop for Tamil Nadu kitchens.",
-      "related": ["Hand wash Sink", "Racks", "Trolly", "Domixer", "Cake machine", "Oven"]
+      "related": [
+        "Hand wash Sink",
+        "Racks",
+        "Trolly",
+        "Domixer",
+        "Cake machine",
+        "Oven"
+      ],
+      "cardImage": "/Images%20of%20Cards/Working%20stall_img.webp"
     },
     "Hand wash Sink": {
       "h1": "Stainless Steel Hand Wash Sinks",
       "title": "SS 304 Hand Wash Sink Manufacturer | Poorani Engineering",
       "description": "Pure SS 304 deep-bowl hand wash sinks (single to multi-tap) with splash-guard back and drain. Made in Salem, supplied throughout Tamil Nadu.",
-      "related": ["Working table", "Watercan stand", "Racks", "Trolly", "Dining table", "Single range burner"]
+      "related": [
+        "Working table",
+        "Watercan stand",
+        "Racks",
+        "Trolly",
+        "Dining table",
+        "Single range burner"
+      ],
+      "cardImage": "/Images%20of%20Cards/Sink_img.webp"
     },
     "Dosa Kal": {
       "h1": "Commercial SS Dosa Kal",
       "title": "Commercial Dosa Kal & Tawa Salem | Poorani Engineering",
       "description": "Heavy-duty SS 304/202 dosa kal with MS or cast iron plate, oil trough and high-pressure burners. Built in Salem for hotels across Tamil Nadu.",
-      "related": ["Single range burner", "Double range burner", "Triple range burner", "Appam Patra(Paniyaram Adupu)", "Uruli Stove", "BBQ"]
+      "related": [
+        "Single range burner",
+        "Double range burner",
+        "Triple range burner",
+        "Appam Patra(Paniyaram Adupu)",
+        "Uruli Stove",
+        "BBQ"
+      ],
+      "cardImage": "/Images%20of%20Cards/Dosa%20Kal_img.webp"
     },
     "Bainmarie counter": {
       "h1": "SS Bainmarie Counters",
       "title": "SS Bainmarie Food Warmer Counter | Poorani Engineering",
       "description": "Insulated SS 304 bain marie counters (4, 6 & 8 bowl) with thermostat and GN pan fit. Manufactured in Salem for Tamil Nadu catering buyers.",
-      "related": ["Hotbox", "Display counter", "Fastfood counter", "Snacks counter", "Trolly", "Dining table"]
+      "related": [
+        "Hotbox",
+        "Display counter",
+        "Fastfood counter",
+        "Snacks counter",
+        "Trolly",
+        "Dining table"
+      ],
+      "cardImage": "/Images%20of%20Cards/Bainmarie_counter_img.webp"
     },
     "Oven": {
       "h1": "Commercial Bakery Ovens",
       "title": "Commercial Bakery Deck Oven Salem | Poorani Engineering",
       "description": "Insulated 9, 12 and 16 tray commercial deck ovens with SS exterior and analog temperature control. Supplied from Salem throughout Tamil Nadu.",
-      "related": ["Cake machine", "Domixer", "Display counter", "Hotbox", "Working table", "Racks"]
+      "related": [
+        "Cake machine",
+        "Domixer",
+        "Display counter",
+        "Hotbox",
+        "Working table",
+        "Racks"
+      ],
+      "cardImage": "/Images%20of%20Cards/Oven_img.webp"
     },
     "Cake machine": {
       "h1": "Commercial Cake Mixing Machines",
       "title": "Commercial Cake Mixer (10/20kg) | Poorani Engineering",
       "description": "4-speed planetary cake mixers (10 kg & 20 kg) with SS 304 bowl and safety guard. Supplied from our Salem facility for Tamil Nadu bakeries.",
-      "related": ["Domixer", "Oven", "Display counter", "Working table", "Hotbox", "Racks"]
+      "related": [
+        "Domixer",
+        "Oven",
+        "Display counter",
+        "Working table",
+        "Hotbox",
+        "Racks"
+      ],
+      "cardImage": "/Images%20of%20Cards/Cake%20Machine_img.webp"
     },
     "Domixer": {
       "h1": "Commercial SS Dough Mixers",
       "title": "Commercial Dough Mixer (Domixer) | Poorani Engineering",
       "description": "High-torque 40 kg SS dough mixers (domixer) for heavy kneading in bakeries and hostels. Direct supply from Salem to businesses in Tamil Nadu.",
-      "related": ["Cake machine", "Oven", "Working table", "Racks", "Display counter", "Trolly"]
+      "related": [
+        "Cake machine",
+        "Oven",
+        "Working table",
+        "Racks",
+        "Display counter",
+        "Trolly"
+      ],
+      "cardImage": "/Images%20of%20Cards/Domixer_img.webp"
     },
     "Triple range burner": {
       "h1": "Commercial Triple Range Burners",
       "title": "3 Burner Commercial Gas Range Salem | Poorani Engineering",
       "description": "SS 304/202 triple range LPG burners with cast iron pan supports and spill trays. Made in Salem for hotel and hostel kitchens in Tamil Nadu.",
-      "related": ["Double range burner", "Single range burner", "Dosa Kal", "Uruli Stove", "Tandoori Adupu", "Working table"]
+      "related": [
+        "Double range burner",
+        "Single range burner",
+        "Dosa Kal",
+        "Uruli Stove",
+        "Tandoori Adupu",
+        "Working table"
+      ],
+      "cardImage": "/Images%20of%20Cards/Triple%20range%20burner_img.webp"
     },
     "Hotbox": {
       "h1": "Commercial SS & MS Hotboxes",
       "title": "Commercial SS & MS Food Hotbox | Poorani Engineering",
       "description": "Thermal-insulated SS 304/202 and MS hotboxes (2, 4, 6 & 8 tray) with airtight door gaskets. Built in Salem, supplied throughout Tamil Nadu.",
-      "related": ["Bainmarie counter", "Display counter", "Oven", "Trolly", "Racks", "Fastfood counter"]
+      "related": [
+        "Bainmarie counter",
+        "Display counter",
+        "Oven",
+        "Trolly",
+        "Racks",
+        "Fastfood counter"
+      ],
+      "cardImage": "/Images%20of%20Cards/Hotbox_img.webp"
     },
     "Folding table": {
       "h1": "Stainless Steel Folding Tables",
       "title": "SS Folding Table Manufacturer Salem | Poorani Engineering",
       "description": "Portable rust-proof SS 304/202 folding tables with reinforced hinges and locks for catering and events. Salem-made for Tamil Nadu customers.",
-      "related": ["Dining table", "Standing table", "Chair", "Stool", "Bainmarie counter", "Working table"]
+      "related": [
+        "Dining table",
+        "Standing table",
+        "Chair",
+        "Stool",
+        "Bainmarie counter",
+        "Working table"
+      ],
+      "cardImage": "/Images%20of%20Cards/Folding%20Table_img.webp"
     },
     "Shawarma machine": {
       "h1": "Commercial Shawarma Machines",
       "title": "SS Shawarma Machine Supplier Salem | Poorani Engineering",
       "description": "Motorized SS 304 shawarma machines with ceramic burners and drip tray (single or double burner). Supplied from Salem across Tamil Nadu.",
-      "related": ["Fastfood counter", "BBQ", "Tandoori Adupu", "Snacks counter", "Dosa Kal", "Single range burner"]
+      "related": [
+        "Fastfood counter",
+        "BBQ",
+        "Tandoori Adupu",
+        "Snacks counter",
+        "Dosa Kal",
+        "Single range burner"
+      ],
+      "cardImage": "/Images%20of%20Cards/Shawarma%20machine_img.webp"
     },
     "Double range burner": {
       "h1": "Commercial Double Range Burners",
       "title": "2 Burner Commercial Gas Range Salem | Poorani Engineering",
       "description": "Dual SS 304/202 range burners with cast iron grills and removable spill trays. Built at our Salem unit for restaurants across Tamil Nadu.",
-      "related": ["Single range burner", "Triple range burner", "Dosa Kal", "Uruli Stove", "Working table", "Hand wash Sink"]
+      "related": [
+        "Single range burner",
+        "Triple range burner",
+        "Dosa Kal",
+        "Uruli Stove",
+        "Working table",
+        "Hand wash Sink"
+      ],
+      "cardImage": "/Images%20of%20Cards/Double%20range%20burner_img.webp"
     },
     "Single range burner": {
       "h1": "Commercial Single Range Burners",
       "title": "1 Burner Commercial Gas Range Salem | Poorani Engineering",
       "description": "Reinforced single range LPG/PNG burners on SS frames for heavy vessels and bulk cooking. Manufactured in Salem for Tamil Nadu kitchens.",
-      "related": ["Double range burner", "Triple range burner", "Uruli Stove", "Dosa Kal", "Tandoori Adupu", "Appam Patra(Paniyaram Adupu)"]
+      "related": [
+        "Double range burner",
+        "Triple range burner",
+        "Uruli Stove",
+        "Dosa Kal",
+        "Tandoori Adupu",
+        "Appam Patra(Paniyaram Adupu)"
+      ],
+      "cardImage": "/Images%20of%20Cards/single%20range%20burner_img.webp"
     },
     "Fastfood counter": {
       "h1": "Stainless Steel Fastfood Counters",
       "title": "SS Fast Food Counter Manufacturer | Poorani Engineering",
       "description": "Hygienic SS 304/202 fastfood counters with prep area, under-shelves and optional pan cuts. Custom built in Salem for Tamil Nadu food stalls.",
-      "related": ["Shawarma machine", "BBQ", "Snacks counter", "Panipuri stall", "Bainmarie counter", "Roadside stall"]
+      "related": [
+        "Shawarma machine",
+        "BBQ",
+        "Snacks counter",
+        "Panipuri stall",
+        "Bainmarie counter",
+        "Roadside stall"
+      ],
+      "cardImage": "/Images%20of%20Cards/Fastfood%20counter_img.webp"
     },
     "Watercan stand": {
       "h1": "Stainless Steel Watercan Stands",
       "title": "SS Water Can Stand Manufacturer | Poorani Engineering",
       "description": "Sturdy, corrosion-resistant stainless steel water can stands for homes, offices and commercial spaces. Built in Salem for Tamil Nadu buyers.",
-      "related": ["Hand wash Sink", "Racks", "Trolly", "Lamp cage", "Dining table", "Design pcs"]
+      "related": [
+        "Hand wash Sink",
+        "Racks",
+        "Trolly",
+        "Lamp cage",
+        "Dining table",
+        "Design pcs"
+      ],
+      "cardImage": "/Images%20of%20Cards/watercan%20stand_img.webp"
     },
     "Design pcs": {
       "h1": "Custom Stainless Steel Design Pieces",
       "title": "Custom SS Design Pieces Salem | Poorani Engineering",
       "description": "Custom stainless steel design pieces fabricated for commercial, residential and industrial spaces. Made at our Salem unit for Tamil Nadu orders.",
-      "related": ["SS Door", "Lamp cage", "Baby cradle", "Racks", "Watercan stand", "Display counter"]
+      "related": [
+        "SS Door",
+        "Lamp cage",
+        "Baby cradle",
+        "Racks",
+        "Watercan stand",
+        "Display counter"
+      ],
+      "cardImage": "/Images%20of%20Cards/Design%20pcs_img.webp"
     },
     "Standing table": {
       "h1": "Stainless Steel Standing Tables",
       "title": "SS Standing Table Manufacturer Salem | Poorani Engineering",
       "description": "Space-saving stainless steel standing tables for restaurants, snack shops and commercial spaces. Made in Salem, supplied across Tamil Nadu.",
-      "related": ["Dining table", "Folding table", "Tea stall", "Juice stall", "Snacks counter", "Stool"]
+      "related": [
+        "Dining table",
+        "Folding table",
+        "Tea stall",
+        "Juice stall",
+        "Snacks counter",
+        "Stool"
+      ],
+      "cardImage": "/Images%20of%20Cards/Standing%20table_img.webp"
     },
     "Trolly": {
       "h1": "Stainless Steel Trolleys",
       "title": "SS Kitchen Trolley Manufacturer | Poorani Engineering",
       "description": "Durable stainless steel trolleys for smooth mobility in commercial kitchens, bakeries and industries. Salem manufacturer supplying Tamil Nadu.",
-      "related": ["Racks", "Working table", "Domixer", "Hotbox", "Bainmarie counter", "Hand wash Sink"]
+      "related": [
+        "Racks",
+        "Working table",
+        "Domixer",
+        "Hotbox",
+        "Bainmarie counter",
+        "Hand wash Sink"
+      ],
+      "cardImage": "/Images%20of%20Cards/Trolley_img.webp"
     },
     "Racks": {
       "h1": "Stainless Steel Storage Racks",
       "title": "SS Storage Rack Manufacturer Salem | Poorani Engineering",
       "description": "Corrosion-resistant stainless steel storage racks for kitchens, bakeries, hostels and industries. Custom made in Salem for Tamil Nadu buyers.",
-      "related": ["Trolly", "Working table", "Domixer", "Cake machine", "Lamp cage", "Watercan stand"]
+      "related": [
+        "Trolly",
+        "Working table",
+        "Domixer",
+        "Cake machine",
+        "Lamp cage",
+        "Watercan stand"
+      ],
+      "cardImage": "/Images%20of%20Cards/Rack_img.webp"
     },
     "Panipuri stall": {
       "h1": "Panipuri Stalls",
       "title": "Panipuri Stall Manufacturer Salem | Poorani Engineering",
       "description": "Custom panipuri (pani puri) stalls for street vendors and food businesses. Manufactured by Poorani Engineering in Salem for Tamil Nadu buyers.",
-      "related": ["Roadside stall", "Snacks counter", "Fastfood counter", "Tea stall", "Juice stall", "Shawarma machine"]
+      "related": [
+        "Roadside stall",
+        "Snacks counter",
+        "Fastfood counter",
+        "Tea stall",
+        "Juice stall",
+        "Shawarma machine"
+      ],
+      "cardImage": "/Images%20of%20Cards/Panipuri%20stall_img.webp"
     },
     "Roadside stall": {
       "h1": "Roadside Food Stalls",
       "title": "Roadside Stall Manufacturer Salem | Poorani Engineering",
       "description": "Practical roadside food stalls for street vendors, tea shops and snack outlets. Fabricated at our Salem workshop for Tamil Nadu customers.",
-      "related": ["Panipuri stall", "Tea stall", "Juice stall", "Fastfood counter", "BBQ", "Dosa Kal"]
+      "related": [
+        "Panipuri stall",
+        "Tea stall",
+        "Juice stall",
+        "Fastfood counter",
+        "BBQ",
+        "Dosa Kal"
+      ],
+      "cardImage": "/Images%20of%20Cards/Roadside%20stall_img.webp"
     },
     "Lamp cage": {
       "h1": "Stainless Steel Lamp Cages",
       "title": "SS Lamp Cage Manufacturer Salem | Poorani Engineering",
       "description": "Corrosion-resistant stainless steel lamp cages protecting lighting fixtures in commercial, industrial and outdoor spaces. Made in Salem, TN.",
-      "related": ["Design pcs", "SS Door", "Racks", "Watercan stand", "Working table", "Baby cradle"]
+      "related": [
+        "Design pcs",
+        "SS Door",
+        "Racks",
+        "Watercan stand",
+        "Working table",
+        "Baby cradle"
+      ],
+      "cardImage": "/Images%20of%20Cards/lamp%20cage_img.webp"
     },
     "Baby cradle": {
       "h1": "Baby Cradles",
       "title": "Baby Cradle Manufacturer Salem | Poorani Engineering",
       "description": "Strong, stable and easy-to-maintain baby cradles for homes and institutional settings. Supplied from our Salem facility across Tamil Nadu.",
-      "related": ["Chair", "Stool", "SS Door", "Design pcs", "Dining table", "Watercan stand"]
+      "related": [
+        "Chair",
+        "Stool",
+        "SS Door",
+        "Design pcs",
+        "Dining table",
+        "Watercan stand"
+      ],
+      "cardImage": "/Images%20of%20Cards/Baby%20Cradle_img.webp"
     },
     "Appam Patra(Paniyaram Adupu)": {
       "h1": "Appam Patra (Paniyaram Adupu)",
       "title": "Appam Patra & Paniyaram Adupu Salem | Poorani Engineering",
       "description": "Commercial appam patra and paniyaram adupu units built for even heat distribution in daily kitchen use. Salem supplier serving Tamil Nadu.",
-      "related": ["Dosa Kal", "Single range burner", "Double range burner", "Uruli Stove", "Tandoori Adupu", "Fastfood counter"]
+      "related": [
+        "Dosa Kal",
+        "Single range burner",
+        "Double range burner",
+        "Uruli Stove",
+        "Tandoori Adupu",
+        "Fastfood counter"
+      ],
+      "cardImage": "/Images%20of%20Cards/Paniyaram%20Adupu_img.webp"
     },
     "Tandoori Adupu": {
       "h1": "Commercial Tandoori Adupu",
       "title": "Tandoori Adupu Manufacturer Salem | Poorani Engineering",
       "description": "Heavy-duty tandoori adupu units for hotels, restaurants and commercial kitchens. Manufactured by Poorani Engineering for Tamil Nadu buyers.",
-      "related": ["BBQ", "Shawarma machine", "Triple range burner", "Dosa Kal", "Single range burner", "Appam Patra(Paniyaram Adupu)"]
+      "related": [
+        "BBQ",
+        "Shawarma machine",
+        "Triple range burner",
+        "Dosa Kal",
+        "Single range burner",
+        "Appam Patra(Paniyaram Adupu)"
+      ],
+      "cardImage": "/Images%20of%20Cards/tandoori_img.webp"
     },
     "Uruli Stove": {
       "h1": "Commercial Uruli Stoves",
       "title": "Uruli Stove Manufacturer Salem | Poorani Engineering",
       "description": "Commercial uruli stoves suited for hotels, catering and bulk kitchen cooking. Manufactured in Salem, supplied throughout Tamil Nadu.",
-      "related": ["Single range burner", "Double range burner", "Triple range burner", "Dosa Kal", "Tandoori Adupu", "Appam Patra(Paniyaram Adupu)"]
+      "related": [
+        "Single range burner",
+        "Double range burner",
+        "Triple range burner",
+        "Dosa Kal",
+        "Tandoori Adupu",
+        "Appam Patra(Paniyaram Adupu)"
+      ],
+      "cardImage": "/Images%20of%20Cards/Uruli%20Stove_img.webp"
     },
     "BBQ": {
       "h1": "Commercial BBQ Units",
       "title": "Commercial BBQ Unit Manufacturer | Poorani Engineering",
       "description": "Commercial BBQ (barbecue) units crafted for restaurants, outdoor setups and food businesses. Salem manufacturer serving Tamil Nadu buyers.",
-      "related": ["Tandoori Adupu", "Shawarma machine", "Fastfood counter", "Roadside stall", "Folding table", "Single range burner"]
+      "related": [
+        "Tandoori Adupu",
+        "Shawarma machine",
+        "Fastfood counter",
+        "Roadside stall",
+        "Folding table",
+        "Single range burner"
+      ],
+      "cardImage": "/Images%20of%20Cards/BBQ_img.webp"
     },
     "SS Door": {
       "h1": "Stainless Steel Doors",
       "title": "SS Door Manufacturer Salem | Poorani Engineering",
       "description": "Strong, corrosion-resistant SS doors for commercial, industrial and residential spaces. Custom fabricated in Salem for Tamil Nadu orders.",
-      "related": ["Design pcs", "Lamp cage", "Racks", "Working table", "Hand wash Sink", "Baby cradle"]
+      "related": [
+        "Design pcs",
+        "Lamp cage",
+        "Racks",
+        "Working table",
+        "Hand wash Sink",
+        "Baby cradle"
+      ],
+      "cardImage": "/Images%20of%20Cards/ss%20door_img.webp"
     },
     "Stool": {
       "h1": "Commercial Stools",
       "title": "Commercial Stools Supplier Salem | Poorani Engineering",
       "description": "Sturdy, low-maintenance stools for schools, dining areas, hostels and commercial setups. Direct supply from Salem throughout Tamil Nadu.",
-      "related": ["Chair", "Dining table", "Standing table", "school desk &bench", "Folding table", "Tea stall"]
+      "related": [
+        "Chair",
+        "Dining table",
+        "Standing table",
+        "school desk &bench",
+        "Folding table",
+        "Tea stall"
+      ],
+      "cardImage": "/Images%20of%20Cards/Stool_img.webp"
     },
     "school desk &bench": {
       "h1": "School Desks & Benches",
       "title": "School Desk & Bench Manufacturer | Poorani Engineering",
       "description": "Durable school desks and benches for classrooms and educational institutions. Built in Salem by Poorani Engineering for Tamil Nadu schools.",
-      "related": ["Dining table", "Chair", "Stool", "Folding table", "Racks", "Watercan stand"]
+      "related": [
+        "Dining table",
+        "Chair",
+        "Stool",
+        "Folding table",
+        "Racks",
+        "Watercan stand"
+      ],
+      "cardImage": "/Images%20of%20Cards/school%20desk%20%26bench_img.webp"
     }
   }
 }

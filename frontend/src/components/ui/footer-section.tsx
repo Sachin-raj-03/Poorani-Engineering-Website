@@ -65,9 +65,13 @@ export function Footer() {
 						{/* Brand Section */}
 						<AnimatedContainer className="space-y-6 lg:col-span-1">
 							<div className="flex items-center gap-3">
-								<img 
-									src="/Logo_bg/logo-removebg-preview.png" 
-									alt="Logo" 
+								<img
+									src="/Logo_bg/logo-removebg-preview.webp"
+									alt="Poorani Engineering Works logo"
+									width={501}
+									height={498}
+									loading="lazy"
+									decoding="async"
 									className="w-10 h-10 object-contain"
 								/>
 								<span className="text-2xl font-times font-bold tracking-tight text-foreground italic">

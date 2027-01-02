@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.pooraniengineering.in/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/landing_page.jpeg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/about</loc>
@@ -24,180 +27,288 @@
     <loc>https://www.pooraniengineering.in/explore/Display%20counter</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/displaycounter_card_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Snacks%20counter</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Snacks%20counter_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Dining%20table</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Dinning%20Table_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Chair</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Chair_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Tea%20stall</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Teashall_card_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Juice%20stall</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Juice%20stall_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Working%20table</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Working%20stall_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Hand%20wash%20Sink</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Sink_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Dosa%20Kal</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Dosa%20Kal_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Bainmarie%20counter</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Bainmarie_counter_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Oven</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Oven_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Cake%20machine</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Cake%20Machine_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Domixer</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Domixer_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Triple%20range%20burner</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Triple%20range%20burner_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Hotbox</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Hotbox_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Folding%20table</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Folding%20Table_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Shawarma%20machine</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Shawarma%20machine_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Double%20range%20burner</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Double%20range%20burner_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Single%20range%20burner</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/single%20range%20burner_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Fastfood%20counter</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Fastfood%20counter_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Watercan%20stand</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/watercan%20stand_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Design%20pcs</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Design%20pcs_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Standing%20table</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Standing%20table_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Trolly</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Trolley_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Racks</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Rack_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Panipuri%20stall</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Panipuri%20stall_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Roadside%20stall</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Roadside%20stall_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Lamp%20cage</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/lamp%20cage_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Baby%20cradle</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Baby%20Cradle_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Appam%20Patra(Paniyaram%20Adupu)</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Paniyaram%20Adupu_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Tandoori%20Adupu</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/tandoori_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Uruli%20Stove</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Uruli%20Stove_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/BBQ</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/BBQ_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/SS%20Door</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/ss%20door_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/Stool</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/Stool_img.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.pooraniengineering.in/explore/school%20desk%20%26bench</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.pooraniengineering.in/Images%20of%20Cards/school%20desk%20%26bench_img.webp</image:loc>
+    </image:image>
   </url>
 </urlset>

@@ -11,6 +11,7 @@ export interface CategorySeoEntry {
   title: string;
   description: string;
   related: string[];
+  cardImage?: string;
 }
 
 export const CATEGORY_SEO_MAP = seoData.categories as Record<string, CategorySeoEntry>;
@@ -33,6 +34,7 @@ export function getCategorySeo(rawCategoryName: string | undefined): {
   description: string;
   canonicalUrl: string;
   related: string[];
+  cardImage?: string;
 } | null {
   if (!rawCategoryName) return null;
   let decoded = rawCategoryName;
@@ -50,6 +52,7 @@ export function getCategorySeo(rawCategoryName: string | undefined): {
     description: entry.description,
     canonicalUrl: getCategoryCanonicalUrl(decoded),
     related: entry.related.filter((name) => Boolean(CATEGORY_SEO_MAP[name])),
+    cardImage: entry.cardImage,
   };
 }
 

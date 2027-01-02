@@ -41,7 +41,7 @@ function buildSitemapXml() {
   const urls = [];
   const seen = new Set();
 
-  const pushUnique = (loc, changefreq, priority) => {
+  const pushUnique = (loc, changefreq, priority, images = []) => {
     if (loc.includes("/admin")) {
       throw new Error(`Refusing to include admin URL in sitemap: ${loc}`);
     }
@@ -49,36 +49,47 @@ function buildSitemapXml() {
       throw new Error(`Duplicate URL detected in sitemap: ${loc}`);
     }
     seen.add(loc);
-    urls.push({ loc, changefreq, priority });
+    urls.push({ loc, changefreq, priority, images });
   };
 
   for (const key of ["home", "about", "privacy", "terms"]) {
     const page = staticPages[key];
     if (!page || page.robots !== "index, follow") continue;
-    pushUnique(`${siteUrl}${page.path}`, page.changefreq, page.priority);
+    const pageImages = key === "home" ? [`${siteUrl}/landing_page.jpeg`] : [];
+    pushUnique(`${siteUrl}${page.path}`, page.changefreq, page.priority, pageImages);
   }
 
-  for (const name of Object.keys(categories)) {
+  for (const [name, info] of Object.entries(categories)) {
+    const pageImages = info.cardImage ? [`${siteUrl}${info.cardImage}`] : [];
     pushUnique(
       `${siteUrl}/explore/${encodeURIComponent(name)}`,
       "monthly",
-      "0.7"
+      "0.7",
+      pageImages
     );
   }
 
   const body = urls
-    .map(
-      (u) => `  <url>
+    .map((u) => {
+      const imageXml = u.images
+        .map(
+          (imgLoc) => `    <image:image>
+      <image:loc>${escapeXml(imgLoc)}</image:loc>
+    </image:image>`
+        )
+        .join("\n");
+      return `  <url>
     <loc>${escapeXml(u.loc)}</loc>
     <changefreq>${u.changefreq}</changefreq>
-    <priority>${u.priority}</priority>
-  </url>`
-    )
+    <priority>${u.priority}</priority>${imageXml ? `\n${imageXml}` : ""}
+  </url>`;
+    })
     .join("\n");
 
   return {
-    xml: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`,
+    xml: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${body}\n</urlset>\n`,
     count: urls.length,
+    imageCount: urls.reduce((sum, u) => sum + u.images.length, 0),
   };
 }
 
@@ -92,12 +103,18 @@ function buildHeadHtml(baseHtml, options) {
     ogImage = seoData.defaultOgImage,
     jsonLdBlocks = [],
     rootFallbackHtml = "",
+    keepHeroPreload = false,
   } = options;
 
   let html = baseHtml;
 
   // Replace title using a function so `$` sequences in titles stay literal
   html = html.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtml(title)}</title>`);
+
+  // Strip homepage hero preload on subpages so they do not waste bandwidth
+  if (!keepHeroPreload) {
+    html = html.replace(/\s*<link[^>]*data-seo-preload=["']hero["'][^>]*\/?>\s*/gi, "\n");
+  }
 
   // Strip all managed meta/canonical/OG/Twitter/JSON-LD tags so none are duplicated or leaked
   html = html.replace(/\s*<meta\s+name=["'](description|robots|keywords|twitter:[^"']+)["'][^>]*\/?>\s*/gi, "\n");
@@ -152,7 +169,7 @@ function writeRouteHtml(segments, html) {
 }
 
 // 1. Regenerate sitemap.xml (single source of truth, no hardcoded lastmod)
-const { xml: sitemapXml, count: sitemapCount } = buildSitemapXml();
+const { xml: sitemapXml, count: sitemapCount, imageCount } = buildSitemapXml();
 fs.writeFileSync(path.join(publicDir, "sitemap.xml"), sitemapXml, "utf-8");
 fs.writeFileSync(path.join(distDir, "sitemap.xml"), sitemapXml, "utf-8");
 
@@ -164,12 +181,21 @@ const contactFooterHtml = `<footer><p>${escapeHtml(seoData.siteName)} — ${esca
 )}, ${escapeHtml(businessAddress.addressRegion)}</p><p>Phone: <a href="tel:+919384543135">+91 93845 43135</a>, <a href="tel:+917708844441">+91 77088 44441</a> | Email: <a href="mailto:pooranieng01@gmail.com">pooranieng01@gmail.com</a></p></footer>`;
 
 // 2. Homepage (/)
-const categoryLinksHtml = Object.keys(seoData.categories)
-  .map(
-    (name) =>
-      `<li><a href="/explore/${encodeURIComponent(name)}">${escapeHtml(name)}</a></li>`
-  )
+const categoryLinksHtml = Object.entries(seoData.categories)
+  .map(([name, info]) => {
+    const label = info.h1 || name;
+    const imgHtml = info.cardImage
+      ? `<img src="${escapeHtml(info.cardImage)}" alt="${escapeHtml(
+          `${label} manufactured by Poorani Engineering in Salem`
+        )}" loading="lazy" decoding="async" />`
+      : "";
+    return `<li><a href="/explore/${encodeURIComponent(name)}">${imgHtml}<span>${escapeHtml(
+      name
+    )}</span></a></li>`;
+  })
   .join("");
+
+const homeHeroFallbackImg = `<img src="/landing_page_white.webp" alt="Poorani Engineering stainless steel equipment manufacturing in Salem" width="1600" height="914" />`;
 
 const homePage = seoData.staticPages.home;
 writeRouteHtml(
@@ -179,8 +205,9 @@ writeRouteHtml(
     description: homePage.description,
     robots: homePage.robots,
     canonicalUrl: `${seoData.siteUrl}/`,
+    keepHeroPreload: true,
     jsonLdBlocks: [{ id: "local-business", data: seoData.localBusinessSchema }],
-    rootFallbackHtml: `<main><h1>${escapeHtml(homePage.heading)}</h1><p>${escapeHtml(
+    rootFallbackHtml: `<main>${homeHeroFallbackImg}<h1>${escapeHtml(homePage.heading)}</h1><p>${escapeHtml(
       homePage.description
     )}</p><section><h2>Our Products</h2><nav aria-label="Product Categories"><ul>${categoryLinksHtml}</ul></nav></section><nav aria-label="Company"><p><a href="/about">About Us</a> | <a href="/privacy">Privacy Policy</a> | <a href="/terms">Terms and Conditions</a></p></nav></main>${contactFooterHtml}`,
   })
@@ -233,6 +260,12 @@ for (const [name, info] of Object.entries(seoData.categories)) {
     )
     .join("");
 
+  const categoryImageHtml = info.cardImage
+    ? `<figure><img src="${escapeHtml(info.cardImage)}" alt="${escapeHtml(
+        `${displayH1} manufactured by Poorani Engineering in Salem`
+      )}" /></figure>`
+    : "";
+
   // Write to decoded directory name (Vercel serves /explore/Display%20counter from this folder)
   writeRouteHtml(
     ["explore", name],
@@ -244,7 +277,7 @@ for (const [name, info] of Object.entries(seoData.categories)) {
       jsonLdBlocks: [{ id: "breadcrumb", data: breadcrumbSchema }],
       rootFallbackHtml: `<main><nav aria-label="Breadcrumb"><a href="/">Home</a> / ${escapeHtml(
         displayH1
-      )}</nav><h1>${escapeHtml(displayH1)}</h1><section><h2>Category Overview</h2><p>${escapeHtml(
+      )}</nav><h1>${escapeHtml(displayH1)}</h1>${categoryImageHtml}<section><h2>Category Overview</h2><p>${escapeHtml(
         info.description
       )}</p></section>${
         relatedLinksHtml
@@ -271,5 +304,5 @@ writeRouteHtml(
 );
 
 console.log(
-  `Prerendered ${3 + 1 + categoryCount} public routes + /admin (noindex) and generated sitemap.xml (${sitemapCount} URLs).`
+  `Prerendered ${3 + 1 + categoryCount} public routes + /admin (noindex) and generated sitemap.xml (${sitemapCount} URLs, ${imageCount} images).`
 );

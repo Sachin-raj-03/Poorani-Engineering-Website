@@ -20,6 +20,7 @@ import {
 import AdminDashboard from "@/components/AdminDashboard";
 import { SEO } from "@/components/SEO";
 import {
+  CATEGORY_SEO_MAP,
   LOCAL_BUSINESS_SCHEMA,
   STATIC_PAGES_SEO,
   buildBreadcrumbSchema,
@@ -57,6 +58,7 @@ interface ProductItem {
   description?: string;
   image_url: string;
   thumbnail_url?: string;
+  card_url?: string;
   gallery_url?: string;
   full_url?: string;
   specifications?: Record<string, string>;
@@ -218,6 +220,10 @@ const LightboxImage = ({
 interface CategoryCardProps {
   title: string;
   img: string;
+  img480?: string;
+  width?: number;
+  height?: number;
+  altText?: string;
   items?: string[];
   icon: React.ElementType;
   onExplore?: () => void;
@@ -258,14 +264,20 @@ const Navbar = () => {
           to="/" 
           className="flex items-center gap-4 z-10 hover:opacity-80 transition-opacity"
         >
-          <img 
-            src="/Logo_bg/l1.png" 
-            alt="Logo" 
+          <img
+            src="/Logo_bg/l1.webp"
+            alt="Poorani Engineering Works emblem"
+            width={478}
+            height={483}
+            decoding="async"
             className="w-12 h-12 md:w-20 md:h-20 object-contain"
           />
-          <img 
-            src="/Logo_bg/l2.png" 
-            alt="Branding" 
+          <img
+            src="/Logo_bg/l2.webp"
+            alt="Poorani Engineering Works wordmark"
+            width={860}
+            height={190}
+            decoding="async"
             className="h-10 md:h-16 object-contain brightness-110"
           />
         </Link>
@@ -993,7 +1005,7 @@ const CategoryPage = () => {
                             <LightboxImage
                               src={fullSrc}
                               fallbackSrc={previewSrc}
-                              alt={`${p.name || displayCategoryName} - Photo ${i + 1} | Poorani Engineering Works`}
+                              alt={`${categorySeo.h1} - View ${i + 1} | Poorani Engineering`}
                               isActive={i === selectedIndex}
                             />
                           ) : (
@@ -1023,7 +1035,7 @@ const CategoryPage = () => {
                         >
                             <img
                               src={p.thumbnail_url || p.gallery_url || p.image_url}
-                              alt="Thumbnail"
+                              alt={`${categorySeo.h1} thumbnail ${i + 1}`}
                               loading="lazy"
                               decoding="async"
                               className="w-full h-full object-cover"
@@ -1090,9 +1102,15 @@ const CategoryPage = () => {
                     onClick={() => setSelectedIndex(idx)}
                   >
                     <StoryImage
-                      alt={`${product.name || displayCategoryName} - Photo ${idx + 1} | Poorani Engineering Works`}
+                      alt={`${categorySeo.h1} - Model ${idx + 1} by Poorani Engineering, Salem`}
                       src={product.gallery_url || product.image_url}
-                      fallbackSrc={product.image_url}
+                      srcSet={
+                        product.card_url
+                          ? `${product.card_url} 480w, ${product.gallery_url || product.image_url} 800w`
+                          : undefined
+                      }
+                      sizes="(max-width: 768px) 220px, 340px"
+                      fallbackSrc={product.gallery_url || product.image_url}
                       loading={idx < 4 ? "eager" : "lazy"}
                       decoding="async"
                     />
@@ -1213,8 +1231,14 @@ const Hero = () => {
     <section className="relative min-h-screen flex items-center overflow-hidden bg-background text-foreground">
       <div className="absolute inset-0 z-0">
         <div className="absolute inset-0 bg-gradient-to-tr from-background/50 via-background/10 to-transparent z-10" />
-        <img 
-          src="/landing_page_white.png" 
+        <img
+          src="/landing_page_white.webp"
+          srcSet="/landing_page_white-800.webp 800w, /landing_page_white.webp 1600w"
+          sizes="100vw"
+          width={1600}
+          height={914}
+          fetchPriority="high"
+          decoding="async"
           alt="Poorani Engineering stainless steel equipment manufacturing in Salem"
           className="w-full h-full object-cover opacity-80"
         />
@@ -1279,7 +1303,13 @@ const CategoryModal = ({ category, onClose }: { category: any, onClose: () => vo
           {/* Left Side: Images */}
           <div className="w-full md:w-1/2 p-6 md:p-10 flex flex-col gap-4 border-b md:border-b-0 md:border-r border-border">
             <div className="w-full h-64 md:h-80 rounded-2xl overflow-hidden relative group shrink-0">
-              <img src={category.img} alt={category.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <img
+                src={category.img}
+                alt={`${CATEGORY_SEO_MAP[category.title]?.h1 || category.title} manufactured by Poorani Engineering in Salem`}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
               {/* Removed white overlay */}
             </div>
             {/* Gallery Placeholders */}
@@ -1356,8 +1386,9 @@ const CategoryModal = ({ category, onClose }: { category: any, onClose: () => vo
   );
 };
 
-const CategoryCard = ({ title, img, items, icon: Icon, onExplore }: CategoryCardProps) => {
+const CategoryCard = ({ title, img, img480, width, height, altText, items, icon: Icon, onExplore }: CategoryCardProps) => {
   const { openEnquiryModal } = useCustomerRequests();
+  const displayAlt = altText || `${CATEGORY_SEO_MAP[title]?.h1 || title} manufactured by Poorani Engineering in Salem`;
   return (
   <div className="relative h-full rounded-2xl border border-border p-1 md:p-1.5 transition-all group shadow-sm hover:shadow-md">
     <motion.div 
@@ -1367,7 +1398,17 @@ const CategoryCard = ({ title, img, items, icon: Icon, onExplore }: CategoryCard
     >
       {img && (
         <div className="h-40 sm:h-52 md:h-72 lg:h-80 relative overflow-hidden rounded-t-xl transition-all duration-700 w-full shrink-0 border-b border-border">
-          <img src={img} alt={title} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-100" />
+          <img
+            src={img}
+            srcSet={img480 ? `${img480} 480w, ${img} 800w` : undefined}
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            width={width}
+            height={height}
+            alt={displayAlt}
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-100"
+          />
           {/* Removed white overlay */}
         </div>
       )}
@@ -1408,42 +1449,42 @@ const CategoryCard = ({ title, img, items, icon: Icon, onExplore }: CategoryCard
 };
 
 const PRODUCT_CATEGORIES = [
-    { title: "Display counter", icon: Building2, img: "/Images%20of%20Cards/displaycounter_card_img.png" },
-    { title: "Snacks counter", icon: Package, img: "/Images%20of%20Cards/Snacks%20counter_img.png" },
-    { title: "Dining table", icon: Users, img: "/Images%20of%20Cards/Dinning%20Table_img.png" },
-    { title: "Chair", icon: Building2, img: "/Images%20of%20Cards/Chair_img.png" },
-    { title: "Tea stall", icon: Package, img: "/Images%20of%20Cards/Teashall_card_img.jpeg" },
-    { title: "Juice stall", icon: Users, img: "/Images%20of%20Cards/Juice%20stall_img.png" },
-    { title: "Working table", icon: Building2, img: "/Images%20of%20Cards/Working%20stall_img.png" },
-    { title: "Hand wash Sink", icon: Package, img: "/Images%20of%20Cards/Sink_img.png" },
-    { title: "Dosa Kal", icon: Users, img: "/Images%20of%20Cards/Dosa%20Kal_img.png" },
-    { title: "Bainmarie counter", icon: Building2, img: "/Images%20of%20Cards/Bainmarie_counter_img.png" },
-    { title: "Oven", icon: Package, img: "/Images%20of%20Cards/Oven_img.png" },
-    { title: "Cake machine", icon: Users, img: "/Images%20of%20Cards/Cake%20Machine_img.png" },
-    { title: "Domixer", icon: Building2, img: "/Images of Cards/Domixer_img.png" },
-    { title: "Triple range burner", icon: Flame, img: "/Images%20of%20Cards/Triple%20range%20burner_img.png" },
-    { title: "Hotbox", icon: Package, img: "/Images%20of%20Cards/Hotbox_img.png" },
-    { title: "Folding table", icon: Users, img: "/Images of Cards/Folding Table_img.png" },
-    { title: "Shawarma machine", icon: Building2, img: "/Images%20of%20Cards/Shawarma%20machine_img.png" },
-    { title: "Double range burner", icon: Package, img: "/Images%20of%20Cards/Double%20range%20burner_img.png" },
-    { title: "Single range burner", icon: Package, img: "/Images%20of%20Cards/single%20range%20burner_img.png" },
-    { title: "Fastfood counter", icon: Users, img: "/Images%20of%20Cards/Fastfood%20counter_img.png" },
-    { title: "Watercan stand", icon: Building2, img: "/Images%20of%20Cards/watercan%20stand_img.png" },
-    { title: "Design pcs", icon: Package, img: "/Images%20of%20Cards/Design%20pcs_img.png" },
-    { title: "Standing table", icon: Users, img: "/Images%20of%20Cards/Standing%20table_img.png" },
-    { title: "Trolly", icon: Building2, img: "/Images%20of%20Cards/Trolley_img.png" },
-    { title: "Racks", icon: Package, img: "/Images%20of%20Cards/Rack_img.png" },
-    { title: "Panipuri stall", icon: Users, img: "/Images%20of%20Cards/Panipuri%20stall_img.png" },
-    { title: "Roadside stall", icon: Building2, img: "/Images%20of%20Cards/Roadside%20stall_img.png" },
-    { title: "Lamp cage", icon: Package, img: "/Images%20of%20Cards/lamp%20cage_img.png" },
-    { title: "Baby cradle", icon: Users, img: "/Images%20of%20Cards/Baby%20Cradle_img.png" },
-    { title: "Appam Patra(Paniyaram Adupu)", icon: Building2, img: "/Images%20of%20Cards/Paniyaram%20Adupu_img.png" },
-    { title: "Tandoori Adupu", icon: Package, img: "/Images of Cards/tandoori_img.png" },
-    { title: "Uruli Stove", icon: Users, img: "/Images of Cards/Uruli Stove_img.png" },
-    { title: "BBQ", icon: Building2, img: "/Images of Cards/BBQ_img.png" },
-    { title: "SS Door", icon: Package, img: "/Images of Cards/ss door_img.png" },
-    { title: "Stool", icon: Users, img: "/Images%20of%20Cards/Stool_img.png" },
-    { title: "school desk &bench", icon: Building2, img: "/Images of Cards/school desk &bench_img.png" }
+    { title: "Display counter", icon: Building2, img: "/Images%20of%20Cards/displaycounter_card_img.webp", img480: "/Images%20of%20Cards/displaycounter_card_img-480.webp", width: 800, height: 665 },
+    { title: "Snacks counter", icon: Package, img: "/Images%20of%20Cards/Snacks%20counter_img.webp", img480: "/Images%20of%20Cards/Snacks%20counter_img-480.webp", width: 800, height: 884 },
+    { title: "Dining table", icon: Users, img: "/Images%20of%20Cards/Dinning%20Table_img.webp", img480: "/Images%20of%20Cards/Dinning%20Table_img-480.webp", width: 800, height: 588 },
+    { title: "Chair", icon: Building2, img: "/Images%20of%20Cards/Chair_img.webp", img480: "/Images%20of%20Cards/Chair_img-480.webp", width: 800, height: 1003 },
+    { title: "Tea stall", icon: Package, img: "/Images%20of%20Cards/Teashall_card_img.webp", img480: "/Images%20of%20Cards/Teashall_card_img-480.webp", width: 800, height: 776 },
+    { title: "Juice stall", icon: Users, img: "/Images%20of%20Cards/Juice%20stall_img.webp", img480: "/Images%20of%20Cards/Juice%20stall_img-480.webp", width: 800, height: 773 },
+    { title: "Working table", icon: Building2, img: "/Images%20of%20Cards/Working%20stall_img.webp", img480: "/Images%20of%20Cards/Working%20stall_img-480.webp", width: 800, height: 564 },
+    { title: "Hand wash Sink", icon: Package, img: "/Images%20of%20Cards/Sink_img.webp", img480: "/Images%20of%20Cards/Sink_img-480.webp", width: 800, height: 616 },
+    { title: "Dosa Kal", icon: Users, img: "/Images%20of%20Cards/Dosa%20Kal_img.webp", img480: "/Images%20of%20Cards/Dosa%20Kal_img-480.webp", width: 800, height: 472 },
+    { title: "Bainmarie counter", icon: Building2, img: "/Images%20of%20Cards/Bainmarie_counter_img.webp", img480: "/Images%20of%20Cards/Bainmarie_counter_img-480.webp", width: 770, height: 812 },
+    { title: "Oven", icon: Package, img: "/Images%20of%20Cards/Oven_img.webp", img480: "/Images%20of%20Cards/Oven_img-480.webp", width: 800, height: 992 },
+    { title: "Cake machine", icon: Users, img: "/Images%20of%20Cards/Cake%20Machine_img.webp", img480: "/Images%20of%20Cards/Cake%20Machine_img-480.webp", width: 800, height: 1028 },
+    { title: "Domixer", icon: Building2, img: "/Images%20of%20Cards/Domixer_img.webp", img480: "/Images%20of%20Cards/Domixer_img-480.webp", width: 800, height: 600 },
+    { title: "Triple range burner", icon: Flame, img: "/Images%20of%20Cards/Triple%20range%20burner_img.webp", img480: "/Images%20of%20Cards/Triple%20range%20burner_img-480.webp", width: 800, height: 621 },
+    { title: "Hotbox", icon: Package, img: "/Images%20of%20Cards/Hotbox_img.webp", img480: "/Images%20of%20Cards/Hotbox_img-480.webp", width: 800, height: 1017 },
+    { title: "Folding table", icon: Users, img: "/Images%20of%20Cards/Folding%20Table_img.webp", img480: "/Images%20of%20Cards/Folding%20Table_img-480.webp", width: 800, height: 800 },
+    { title: "Shawarma machine", icon: Building2, img: "/Images%20of%20Cards/Shawarma%20machine_img.webp", img480: "/Images%20of%20Cards/Shawarma%20machine_img-480.webp", width: 800, height: 860 },
+    { title: "Double range burner", icon: Package, img: "/Images%20of%20Cards/Double%20range%20burner_img.webp", img480: "/Images%20of%20Cards/Double%20range%20burner_img-480.webp", width: 800, height: 1067 },
+    { title: "Single range burner", icon: Package, img: "/Images%20of%20Cards/single%20range%20burner_img.webp", img480: "/Images%20of%20Cards/single%20range%20burner_img-480.webp", width: 800, height: 1040 },
+    { title: "Fastfood counter", icon: Users, img: "/Images%20of%20Cards/Fastfood%20counter_img.webp", img480: "/Images%20of%20Cards/Fastfood%20counter_img-480.webp", width: 800, height: 587 },
+    { title: "Watercan stand", icon: Building2, img: "/Images%20of%20Cards/watercan%20stand_img.webp", img480: "/Images%20of%20Cards/watercan%20stand_img-480.webp", width: 800, height: 1073 },
+    { title: "Design pcs", icon: Package, img: "/Images%20of%20Cards/Design%20pcs_img.webp", img480: "/Images%20of%20Cards/Design%20pcs_img-480.webp", width: 800, height: 690 },
+    { title: "Standing table", icon: Users, img: "/Images%20of%20Cards/Standing%20table_img.webp", img480: "/Images%20of%20Cards/Standing%20table_img-480.webp", width: 800, height: 462 },
+    { title: "Trolly", icon: Building2, img: "/Images%20of%20Cards/Trolley_img.webp", img480: "/Images%20of%20Cards/Trolley_img-480.webp", width: 673, height: 722 },
+    { title: "Racks", icon: Package, img: "/Images%20of%20Cards/Rack_img.webp", img480: "/Images%20of%20Cards/Rack_img-480.webp", width: 638, height: 511 },
+    { title: "Panipuri stall", icon: Users, img: "/Images%20of%20Cards/Panipuri%20stall_img.webp", img480: "/Images%20of%20Cards/Panipuri%20stall_img-480.webp", width: 800, height: 1044 },
+    { title: "Roadside stall", icon: Building2, img: "/Images%20of%20Cards/Roadside%20stall_img.webp", img480: "/Images%20of%20Cards/Roadside%20stall_img-480.webp", width: 800, height: 616 },
+    { title: "Lamp cage", icon: Package, img: "/Images%20of%20Cards/lamp%20cage_img.webp", img480: "/Images%20of%20Cards/lamp%20cage_img-480.webp", width: 800, height: 1041 },
+    { title: "Baby cradle", icon: Users, img: "/Images%20of%20Cards/Baby%20Cradle_img.webp", img480: "/Images%20of%20Cards/Baby%20Cradle_img-480.webp", width: 800, height: 1012 },
+    { title: "Appam Patra(Paniyaram Adupu)", icon: Building2, img: "/Images%20of%20Cards/Paniyaram%20Adupu_img.webp", img480: "/Images%20of%20Cards/Paniyaram%20Adupu_img-480.webp", width: 800, height: 1067 },
+    { title: "Tandoori Adupu", icon: Package, img: "/Images%20of%20Cards/tandoori_img.webp", img480: "/Images%20of%20Cards/tandoori_img-480.webp", width: 800, height: 788 },
+    { title: "Uruli Stove", icon: Users, img: "/Images%20of%20Cards/Uruli%20Stove_img.webp", img480: "/Images%20of%20Cards/Uruli%20Stove_img-480.webp", width: 800, height: 1067 },
+    { title: "BBQ", icon: Building2, img: "/Images%20of%20Cards/BBQ_img.webp", img480: "/Images%20of%20Cards/BBQ_img-480.webp", width: 800, height: 600 },
+    { title: "SS Door", icon: Package, img: "/Images%20of%20Cards/ss%20door_img.webp", img480: "/Images%20of%20Cards/ss%20door_img-480.webp", width: 681, height: 851 },
+    { title: "Stool", icon: Users, img: "/Images%20of%20Cards/Stool_img.webp", img480: "/Images%20of%20Cards/Stool_img-480.webp", width: 800, height: 605 },
+    { title: "school desk &bench", icon: Building2, img: "/Images%20of%20Cards/school%20desk%20%26bench_img.webp", img480: "/Images%20of%20Cards/school%20desk%20%26bench_img-480.webp", width: 800, height: 495 }
   ];
 
 const PRODUCT_CATEGORY_NAMES = PRODUCT_CATEGORIES.map((cat) => cat.title);
@@ -1528,6 +1569,9 @@ const Categories = () => {
                 title={cat.title} 
                 icon={cat.icon}
                 img={cat.img}
+                img480={cat.img480}
+                width={cat.width}
+                height={cat.height}
                 onExplore={() => navigate(`/explore/${encodeURIComponent(cat.title)}`)}
               />
             ))}

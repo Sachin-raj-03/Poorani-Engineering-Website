@@ -136,6 +136,8 @@ export const StoryImage = ({
   className,
   alt,
   src,
+  srcSet,
+  sizes,
   fallbackSrc,
   onLoad,
   onError,
@@ -149,6 +151,7 @@ export const StoryImage = ({
   const [currentSrc, setCurrentSrc] = useState<string | undefined>(
     typeof src === 'string' ? src : undefined
   );
+  const [currentSrcSet, setCurrentSrcSet] = useState<string | undefined>(srcSet);
   const retryTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -156,12 +159,13 @@ export const StoryImage = ({
     setFailed(false);
     setRetried(false);
     setCurrentSrc(typeof src === 'string' ? src : undefined);
+    setCurrentSrcSet(srcSet);
     return () => {
       if (retryTimerRef.current !== null) {
         window.clearTimeout(retryTimerRef.current);
       }
     };
-  }, [src]);
+  }, [src, srcSet]);
 
   if (failed || !currentSrc) {
     return (
@@ -185,6 +189,8 @@ export const StoryImage = ({
       <img
         alt={alt}
         src={currentSrc}
+        srcSet={currentSrcSet}
+        sizes={currentSrcSet ? sizes : undefined}
         loading={loading}
         decoding={decoding}
         onLoad={(e) => {
@@ -194,11 +200,13 @@ export const StoryImage = ({
         onError={(e) => {
           if (!retried && typeof src === 'string') {
             setRetried(true);
+            setCurrentSrcSet(undefined);
             retryTimerRef.current = window.setTimeout(() => {
               const sep = src.includes('?') ? '&' : '?';
               setCurrentSrc(`${src}${sep}_r=1`);
             }, 600);
           } else if (fallbackSrc && currentSrc !== fallbackSrc) {
+            setCurrentSrcSet(undefined);
             setCurrentSrc(fallbackSrc);
           } else {
             setFailed(true);
